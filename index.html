@@ -1,323 +1,1038 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>CITYNEXUS — Smart City Intelligence</title>
+  <title>CityNexus - Smart City Command</title>
 
-    <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #06101f;
+      color: #eaf7ff;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1450px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    /* HEADER */
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 5px;
+      border-bottom: 1px solid #1c3c59;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 45px;
+      height: 45px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #19dfcf, #237cff);
+      font-size: 23px;
+    }
+
+    .brand h1 {
+      font-size: 23px;
+    }
+
+    .brand h1 span {
+      color: #28e1d0;
+    }
+
+    .brand p {
+      color: #849db5;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .live {
+      color: #a9bfd1;
+      font-size: 13px;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #4de68b;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #4de68b;
+      margin-right: 5px;
+    }
+
+    /* NAVIGATION */
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0;
+    }
+
+    .nav button {
+      border: 1px solid #1b3a58;
+      background: #0b1b31;
+      color: #a9bfd2;
+      border-radius: 11px;
+      padding: 11px 15px;
+      white-space: nowrap;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      background: #12375b;
+      color: white;
+      border-color: #25b9cf;
+    }
+
+    /* HERO */
+
+    .hero {
+      padding: 22px;
+      border: 1px solid #1d425f;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #0c223b, #091629);
+      margin-bottom: 16px;
+    }
+
+    .hero h2 {
+      font-size: clamp(25px, 5vw, 42px);
+    }
+
+    .hero h2 span {
+      color: #24e0d0;
+    }
+
+    .hero p {
+      color: #849db5;
+      margin: 10px 0 18px;
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid #245071;
+      background: #0d2139;
+      color: white;
+    }
+
+    .btn.primary {
+      border: none;
+      background: linear-gradient(135deg, #18d3c3, #277cf5);
+      color: #03121e;
+      font-weight: bold;
+    }
+
+    .btn.danger {
+      border-color: #793148;
+      color: #ff9db5;
+    }
+
+    /* METRICS */
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #0b1d33, #08172a);
+      border: 1px solid #1a3854;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px #0005;
+    }
+
+    .metric {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      height: 3px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--color);
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      color: #b4c9da;
+      font-size: 14px;
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .change {
+      color: #4de68b;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .bar {
+      height: 5px;
+      background: #071321;
+      border-radius: 10px;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: var(--width);
+      background: var(--color);
+      box-shadow: 0 0 10px var(--color);
+    }
+
+    /* MAIN */
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 16px;
+    }
+
+    .city-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .city-header {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .city-header h3 {
+      font-size: 16px;
+    }
+
+    .city-header small {
+      color: #8199ae;
+    }
+
+    /* CITY */
+
+    .city {
+      height: 390px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 20%, #245181, transparent 35%),
+        linear-gradient(#081a32, #102a48);
+      transition: .5s;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      opacity: .25;
+      background-image:
+        radial-gradient(#8bdcff 1px, transparent 1px);
+      background-size: 35px 35px;
+    }
+
+    .road {
+      position: absolute;
+      background: #111d2c;
+      border: 1px solid #29445f;
+    }
+
+    .road.one {
+      width: 120%;
+      height: 45px;
+      top: 55%;
+      left: -10%;
+      transform: rotate(-8deg);
+    }
+
+    .road.two {
+      width: 120%;
+      height: 40px;
+      top: 73%;
+      left: -10%;
+      transform: rotate(9deg);
+    }
+
+    .buildings {
+      position: absolute;
+      bottom: 35px;
+      left: 5%;
+      right: 5%;
+      height: 250px;
+      display: flex;
+      align-items: end;
+      justify-content: space-around;
+      gap: 7px;
+    }
+
+    .building {
+      width: 9%;
+      background: linear-gradient(#26639b, #102d4e);
+      border: 1px solid #3f91ca;
+      position: relative;
+    }
+
+    .building::after {
+      content: "";
+      position: absolute;
+      inset: 10px 5px;
+      background: repeating-linear-gradient(
+        #5ee0ff 0 3px,
+        transparent 3px 13px
+      );
+      opacity: .5;
+    }
+
+    .b1 { height: 45%; }
+    .b2 { height: 70%; }
+    .b3 { height: 55%; }
+    .b4 { height: 82%; }
+    .b5 { height: 62%; }
+    .b6 { height: 75%; }
+    .b7 { height: 50%; }
+    .b8 { height: 90%; }
+
+    .signal {
+      position: absolute;
+      padding: 7px 10px;
+      background: #071a2ddd;
+      border: 1px solid;
+      border-radius: 9px;
+      font-size: 11px;
+    }
+
+    .water-signal {
+      left: 8%;
+      top: 25%;
+      border-color: #24e0d0;
+    }
+
+    .air-signal {
+      right: 8%;
+      top: 30%;
+      border-color: #55e58a;
+    }
+
+    .power-signal {
+      left: 30%;
+      bottom: 17%;
+      border-color: #ffd447;
+    }
+
+    .traffic-signal {
+      right: 17%;
+      bottom: 25%;
+      border-color: #ff668d;
+    }
+
+    /* SIDE */
+
+    .side {
+      display: grid;
+      gap: 16px;
+    }
+
+    .alert {
+      border-color: #743149;
+      background: linear-gradient(145deg, #281326, #101729);
+    }
+
+    .alert h3 {
+      color: #ff8fa9;
+      margin-bottom: 8px;
+    }
+
+    .alert p {
+      color: #afbfcd;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 40px;
+      gap: 8px;
+      align-items: center;
+      margin: 13px 0;
+      color: #a8bdce;
+      font-size: 12px;
+    }
+
+    .status-bar {
+      height: 7px;
+      background: #071321;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .status-bar span {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      background: var(--c);
+      border-radius: 8px;
+    }
+
+    /* SIMULATIONS */
+
+    .simulation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .simulation {
+      background: #0b1d33;
+      border: 1px solid #1b3b58;
+      border-radius: 14px;
+      padding: 16px;
+      color: #dcefff;
+      text-align: left;
+    }
+
+    .simulation:hover {
+      border-color: #25d8cc;
+      transform: translateY(-2px);
+    }
+
+    .simulation small {
+      color: #829bb0;
+    }
+
+    /* ACTIVITY */
+
+    .activity {
+      margin-top: 16px;
+    }
+
+    .activity-item {
+      padding: 13px 0;
+      border-bottom: 1px solid #17304a;
+      color: #9eb4c7;
+      font-size: 13px;
+    }
+
+    .activity-item b {
+      color: white;
+    }
+
+    .footer {
+      text-align: center;
+      color: #657e94;
+      font-size: 11px;
+      padding: 25px 5px;
+    }
+
+    /* TOAST */
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #10263e;
+      border: 1px solid #2c6288;
+      border-radius: 12px;
+      padding: 13px 17px;
+      color: white;
+      transform: translateY(150%);
+      transition: .3s;
+      z-index: 100;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 1050px) {
+      .metrics {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 10px;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .simulation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .live {
+        display: none;
+      }
+
+      .city {
+        height: 330px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .brand h1 {
+        font-size: 18px;
+      }
+
+      .brand p {
+        font-size: 10px;
+      }
+
+      .metric {
+        padding: 13px;
+      }
+
+      .metric-value {
+        font-size: 27px;
+      }
+
+      .city {
+        height: 285px;
+      }
+
+      .hero {
+        padding: 16px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
 <div class="app">
 
-    <!-- SIDEBAR -->
-    <aside>
+  <!-- HEADER -->
+  <header class="header">
 
-        <div class="logo">
-            CITYNEXUS
+    <div class="brand">
+
+      <div class="logo">✦</div>
+
+      <div>
+        <h1>CITY<span>NEXUS</span></h1>
+        <p>See problems before they become crises.</p>
+      </div>
+
+    </div>
+
+    <div class="live">
+      <span class="live-dot"></span>
+      Synthetic Live
+      <span id="clock"></span>
+    </div>
+
+  </header>
+
+
+  <!-- NAVIGATION -->
+  <nav class="nav">
+
+    <button class="active" onclick="selectTab(this,'Dashboard')">
+      ◉ Dashboard
+    </button>
+
+    <button onclick="selectTab(this,'Simulations')">
+      ▶ Simulations
+    </button>
+
+    <button onclick="selectTab(this,'Analytics')">
+      ▥ Analytics
+    </button>
+
+    <button onclick="selectTab(this,'Reports')">
+      ▤ Reports
+    </button>
+
+    <button onclick="selectTab(this,'AI Assistant')">
+      ✦ AI Assistant
+    </button>
+
+  </nav>
+
+
+  <!-- HERO -->
+  <section class="hero">
+
+    <h2>
+      Smart City
+      <span>Command Center</span>
+    </h2>
+
+    <p>
+      Interactive synthetic digital twin for education,
+      experimentation and hackathon demonstration.
+    </p>
+
+    <div class="buttons">
+
+      <button class="btn primary" onclick="runSimulation()">
+        ⚡ Run Simulation
+      </button>
+
+      <button class="btn" onclick="refreshCity()">
+        ⟳ Refresh City
+      </button>
+
+      <button class="btn danger" onclick="triggerAlert()">
+        🚨 Emergency Alert
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- METRICS -->
+  <section class="metrics">
+
+    <div class="card metric"
+         style="--color:#24e0d0">
+
+      <div class="metric-top">
+        <span>💧 Water Network</span>
+        <span>●</span>
+      </div>
+
+      <div class="metric-value" id="water">
+        98%
+      </div>
+
+      <div class="change">
+        ↑ 1.2% today
+      </div>
+
+      <div class="bar">
+        <span id="waterBar"
+              style="--width:98%;--color:#24e0d0">
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="card metric"
+         style="--color:#ffd447">
+
+      <div class="metric-top">
+        <span>⚡ Power Supply</span>
+        <span>●</span>
+      </div>
+
+      <div class="metric-value" id="power">
+        97%
+      </div>
+
+      <div class="change">
+        ↑ 0.5% today
+      </div>
+
+      <div class="bar">
+        <span id="powerBar"
+              style="--width:97%;--color:#ffd447">
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="card metric"
+         style="--color:#54e58a">
+
+      <div class="metric-top">
+        <span>🚗 Traffic Flow</span>
+        <span>●</span>
+      </div>
+
+      <div class="metric-value" id="traffic">
+        94%
+      </div>
+
+      <div class="change">
+        ↑ 2.0% today
+      </div>
+
+      <div class="bar">
+        <span id="trafficBar"
+              style="--width:94%;--color:#54e58a">
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="card metric"
+         style="--color:#b37cff">
+
+      <div class="metric-top">
+        <span>🌿 Air Quality</span>
+        <span>●</span>
+      </div>
+
+      <div class="metric-value">
+        Good
+      </div>
+
+      <div class="change">
+        AQI 42
+      </div>
+
+      <div class="bar">
+        <span style="--width:82%;--color:#b37cff">
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="card metric"
+         style="--color:#ff668d">
+
+      <div class="metric-top">
+        <span>🛡️ Emergency</span>
+        <span>●</span>
+      </div>
+
+      <div class="metric-value" id="emergency">
+        96%
+      </div>
+
+      <div class="change">
+        ↑ 1.0% today
+      </div>
+
+      <div class="bar">
+        <span id="emergencyBar"
+              style="--width:96%;--color:#ff668d">
+        </span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- MAIN -->
+  <section class="main-grid">
+
+
+    <!-- CITY -->
+    <div class="card city-card">
+
+      <div class="city-header">
+
+        <div>
+
+          <h3>
+            🌆 CITY DIGITAL TWIN
+          </h3>
+
+          <small>
+            Sector 01–08 · Synthetic live simulation
+          </small>
+
         </div>
 
-        <div class="tag">
-            SEE PROBLEMS BEFORE THEY BECOME CRISES
-        </div>
+        <button class="btn"
+                onclick="cityMode()">
+          2D / 3D
+        </button>
 
-        <nav>
-
-            <button class="active" onclick="showToast('Dashboard selected')">
-                🏠 <span>Dashboard</span>
-            </button>
-
-            <button onclick="openSimulation()">
-                ▶️ <span>Simulations</span>
-            </button>
-
-            <button onclick="openAnalytics()">
-                📊 <span>Analytics</span>
-            </button>
-
-            <button onclick="openAI()">
-                ✦ <span>AI Assistant</span>
-            </button>
-
-            <button onclick="openReport()">
-                📄 <span>Reports</span>
-            </button>
-
-            <button onclick="showToast('Settings saved')">
-                ⚙️ <span>Settings</span>
-            </button>
-
-        </nav>
-
-        <div class="side-card">
-
-            <b>🌍 SMART CITY CORE</b>
-
-            Interactive synthetic digital twin
-            for education, experimentation
-            and hackathon demonstration.
-
-            <br><br>
-
-            <span class="green">
-                ● All systems operational
-            </span>
-
-        </div>
-
-    </aside>
+      </div>
 
 
-    <!-- MAIN CONTENT -->
-    <main>
+      <div class="city" id="city">
 
-        <!-- TOP BAR -->
+        <div class="stars"></div>
 
-        <div class="top">
+        <div class="road one"></div>
+        <div class="road two"></div>
 
-            <input
-                id="search"
-                class="search"
-                type="text"
-                placeholder="⌕ Search zones, infrastructure..."
-            >
 
-            <div class="live">
+        <div class="buildings">
 
-                <span class="dot"></span>
-
-                LIVE ·
-                <span id="date"></span> ·
-                <span id="time"></span>
-
-            </div>
+          <div class="building b1"></div>
+          <div class="building b2"></div>
+          <div class="building b3"></div>
+          <div class="building b4"></div>
+          <div class="building b5"></div>
+          <div class="building b6"></div>
+          <div class="building b7"></div>
+          <div class="building b8"></div>
 
         </div>
 
 
-        <!-- KPI CARDS -->
+        <div class="signal water-signal">
+          💧 Water Healthy
+        </div>
 
-        <div class="kpis">
+        <div class="signal air-signal">
+          🌿 Air Good
+        </div>
 
-            <div class="card kpi">
+        <div class="signal power-signal">
+          ⚡ Power Stable
+        </div>
 
-                <div class="small">
-                    💧 Water Network
-                </div>
+        <div class="signal traffic-signal">
+          🚗 Traffic Smooth
+        </div>
 
-                <div class="val">
-                    98%
-                </div>
+      </div>
 
-                <div class="up">
-                    ↑ 1.2%
-                </div>
-
-                <div class="bar">
-                    <i style="width:98%"></i>
-                </div>
-
-            </div>
+    </div>
 
 
-            <div class="card kpi">
-
-                <div class="small">
-                    ⚡ Power Supply
-                </div>
-
-                <div class="val">
-                    97%
-                </div>
-
-                <div class="up">
-                    ↑ 0.5%
-                </div>
-
-                <div class="bar">
-                    <i style="width:97%"></i>
-                </div>
-
-            </div>
+    <!-- SIDE -->
+    <div class="side">
 
 
-            <div class="card kpi">
+      <div class="card alert">
 
-                <div class="small">
-                    🚗 Traffic Flow
-                </div>
+        <h3>
+          ⚠️ AI SAFETY ALERT
+        </h3>
 
-                <div class="val">
-                    94%
-                </div>
+        <p id="alertText">
+          Flood risk detected in Zone 4.
+          Synthetic scenario only.
+          Review recommended response before deployment.
+        </p>
 
-                <div class="up">
-                    ↑ 2.0%
-                </div>
+        <button class="btn danger"
+                onclick="triggerAlert()">
+          View Details →
+        </button>
 
-                <div class="bar">
-                    <i style="width:94%"></i>
-                </div>
-
-            </div>
-
-
-            <div class="card kpi">
-
-                <div class="small">
-                    🌿 Air Quality
-                </div>
-
-                <div class="val">
-                    Good
-                </div>
-
-                <div class="up">
-                    AQI 42
-                </div>
-
-                <div class="bar">
-                    <i style="width:78%"></i>
-                </div>
-
-            </div>
+      </div>
 
 
-            <div class="card kpi">
+      <div class="card">
 
-                <div class="small">
-                    🛡️ Emergency Ready
-                </div>
+        <h3>
+          Infrastructure Status
+        </h3>
 
-                <div class="val">
-                    96%
-                </div>
 
-                <div class="up">
-                    ↑ 1.0%
-                </div>
+        <div class="status-row">
 
-                <div class="bar">
-                    <i style="width:96%"></i>
-                </div>
+          <span>Water</span>
 
-            </div>
+          <div class="status-bar">
+            <span style="--w:98%;--c:#24e0d0"></span>
+          </div>
+
+          <b>98%</b>
 
         </div>
 
 
-        <!-- MAP + ALERT -->
+        <div class="status-row">
 
-        <div class="grid">
+          <span>Power</span>
 
-            <!-- CITY MAP -->
+          <div class="status-bar">
+            <span style="--w:97%;--c:#ffd447"></span>
+          </div>
 
-            <div class="card map">
+          <b>97%</b>
 
-                <div class="title">
-
-                    CITY DIGITAL TWIN
-
-                    <span>
-                        Sector 01–08 · Synthetic live simulation
-                    </span>
-
-                </div>
+        </div>
 
 
-                <div class="city">
+        <div class="status-row">
 
-                    <div class="road r1"></div>
+          <span>Traffic</span>
 
-                    <div class="road r2"></div>
+          <div class="status-bar">
+            <span style="--w:94%;--c:#54e58a"></span>
+          </div>
 
-                    <div class="road r3"></div>
+          <b>94%</b>
 
-
-                    <div class="building b1"></div>
-
-                    <div class="building b2"></div>
-
-                    <div class="building b3"></div>
-
-                    <div class="building b4"></div>
-
-                    <div class="building b5"></div>
+        </div>
 
 
-                    <div class="node n1 pulse"></div>
+        <div class="status-row">
 
-                    <div class="node n2 pulse"></div>
+          <span>Health</span>
 
-                    <div class="node n3 pulse"></div>
+          <div class="status-bar">
+            <span style="--w:91%;--c:#b37cff"></span>
+          </div>
 
-                </div>
+          <b>91%</b>
 
-
-                <div class="badge water">
-                    💧 Water · Healthy
-                </div>
-
-                <div class="badge traffic">
-                    🚗 Traffic · Smooth
-                </div>
-
-                <div class="badge flood">
-                    ⚠️ Flood Risk · Moderate
-                </div>
-
-                <div class="badge air">
-                    🌿 Air · Good
-                </div>
-
-            </div>
+        </div>
 
 
-            <!-- AI ALERT -->
+        <div class="status-row">
 
-            <div class="card alert">
+          <span>Emergency</span>
 
-                <div class="red">
-                    ⚠ AI ALERT
-                </div>
+          <div class="status-bar">
+            <span style="--w:96%;--c:#ff668d"></span>
+          </div>
 
-                <h2>
-                    Flood Risk Detected
-                    <br>
-                    in Zone 4
-                </h2>
+          <b>96%</b>
 
-                <span class="pill">
-                    HIGH RISK
-                </span>
+        </div>
 
+      </div>
 
-                <div class="details">
+    </div>
 
-                    <div>
-                        <span>Cause</span>
-
-                        <b>
-                            Heavy Rain +
-                            <br>
-                            Drainage Overflow
-                        </b>
-                    </div>
+  </section>
 
 
-                    <div>
-                        <span>Affected Area</span>
+  <!-- SIMULATION BUTTONS -->
+  <section class="simulation-grid">
 
-                        <b>
-                            2.8 km²
-                        </b>
-                    </div>
+    <button class="simulation"
+            onclick="scenario('Heavy Rain')">
+
+      <b>🌧️ Heavy Rain</b>
+
+      <br>
+
+      <small>
+        Test flood response
+      </small>
+
+    </button>
 
 
-                    <div>
-                        <span>Est. Impact</span>
+    <button class="simulation"
+            onclick="scenario('Heat Wave')">
 
-                        <b
+      <b>🌡️ Heat Wave</b>
+
+      <br>
+
+      <small>
+        Test power resilience
+      </small>
+
+    </button>
+
+
+    <button class="simulation"
+            onclick="scenario('Emergency Surge')">
+
+      <b>🚑 Emergency Surge</b>
+
+      <br>
+
+      <small>
+        Test response capacity
+      </small>
+
+    </button>
+
+  </section>
+
+
+  <!-- ACTIVITY -->
+  <section class="card activity">
+
+    <h3>
+      Live Activity
+    </h3>
+
+    <div class="activity-item">
+      ● <b>City core operational</b>
+      <br>
+      All synthetic systems reporting normally.
+    </div>
+
+    <div class="activity-item">
+      ● <b>Simulation engine ready</b>
+      <br>
+      Emergency scenarios available.
+    </div>
+
+    <div class="activity-item">
+      ● <b>Safety layer active</b>
+      <br>
+      Prototype uses synthetic data only.
+    </div>
+
+  </section>
+
+
+  <footer class="footer">
+
+    CITYNEXUS v2.0 · Smart City Management Prototype
+
+  </footer>
+
+</div>
+
+
+<div id="toast"></div>
+
+
+<!-- IMPORTANT -->
+<!-- This connects your separate JavaScript file -->
+<script src="script.js"></script>
+
+</body>
+    </html>
