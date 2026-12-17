@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CityNexus | AI Smart City Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:radial-gradient(circle at 30% 0,#10235c,#030817 60%);color:#eaf2ff;font:13px/1.45 system-ui,sans-serif;padding:10px;min-height:100vh}
+header,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}
+h1{font-size:28px;letter-spacing:1px}h1 i{font-style:normal;background:linear-gradient(90deg,#22d3ee,#a855f7);-webkit-background-clip:text;color:transparent}
+h2{font-size:14px;margin-bottom:8px}nav{display:flex;gap:6px;overflow:auto;margin:10px 0}
+nav a{color:#eaf2ff;text-decoration:none;padding:7px 14px;border-radius:8px;background:#0b1a40}nav a:hover{background:#2563eb}
+.g{display:grid;gap:10px;margin-bottom:10px}
+.k{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.m{grid-template-columns:3fr 1fr}.b{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.c{background:#08163acc;border:1px solid var(--a,#1d3a7a);border-radius:12px;padding:10px;box-shadow:0 0 14px -6px var(--a,#2563eb);min-width:0}
+.k b{display:block;font-size:24px;color:var(--a)}canvas{width:100%;display:block}
+#city{border-radius:8px}button{font:inherit;color:#fff;background:#10285c;border:1px solid #2b54a8;border-radius:8px;padding:8px 10px;cursor:pointer}
+button.on{background:#2563eb;box-shadow:0 0 12px #3b82f6}button:focus-visible{outline:2px solid #fff}
+#start{width:100%;margin-top:8px;background:linear-gradient(90deg,#1d9bf0,#9333ea);border:0}
+.bar{height:6px;background:#17264f;border-radius:6px;margin:3px 0 8px}.bar s{display:block;height:100%;border-radius:6px;transition:width .6s}
+ul{padding-left:16px}#out{font-size:14px}
+input:not([type=checkbox]):not([type=range]),select{font:inherit;width:100%;margin:4px 0;padding:8px;border-radius:8px;border:1px solid #2b54a8;background:#061030;color:#fff}
+input[type=range]{width:100%}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:4px;border-bottom:1px solid #1d3a7a}.scroll{max-height:150px;overflow:auto;margin:6px 0}
+body.light{filter:invert(1) hue-rotate(180deg)}
+@media(max-width:700px){.m{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>CITY<i>NEXUS</i></h1><p>See problems before they become crises.</p></div><div>● Live <span id="clock"></span> | Sayandeep Maiti</div></header>
+<nav><a href="#dash">Dashboard</a><a href="#sim">Simulations</a><a href="#ana">Analytics</a><a href="#rep">Reports</a><a href="#res">Results</a><a href="#zones">Zones</a><a href="#ai">AI Assistant</a><a href="#inc">Complaints</a><a href="#set">Settings</a></nav>
+<div class="g k" id="dash"></div>
+<div class="g m">
+<div class="c"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span id="weather"></span><button id="view">Switch to 2D</button></div><canvas id="city" width="900" height="460" aria-label="Animated city map"></canvas></div>
+<div class="c" id="alert" aria-live="polite"></div>
+</div>
+<div class="g b">
+<div class="c" id="sim"><h2>Run a simulation</h2><div class="row" id="types"></div><button id="start">▶ Start simulation</button></div>
+<div class="c" id="rep"><h2>Simulation output</h2><div id="out">Pick a scenario and press Start.</div></div>
+<div class="c" id="ana"><h2>City analytics</h2><canvas id="chart" width="500" height="220"></canvas><p style="color:#22d3ee">Water <span style="color:#facc15">Power</span> <span style="color:#4ade80">Traffic</span></p></div>
+<div class="c"><h2>Infrastructure status</h2><div id="infra"></div></div>
+<div class="c" style="--a:#15803d"><h2>🌳 Green impact</h2><p>CO₂ reduced: <b id="co2"></b> tons</p><p>Water saved: <b id="saved"></b> million litres</p><button id="dl" style="margin-top:8px">Download city report</button></div>
+</div>
+<div class="g b">
+<div class="c" id="zones"><h2>Zone monitor</h2><input id="find" placeholder="Search zones or areas"><table id="zt"></table></div>
+<div class="c" id="ai"><h2>AI assistant</h2><div id="chat" class="scroll">Ask about water, power, traffic, air, emergency or a summary.</div><input id="q" placeholder="Type your question"><button id="ask">Ask</button></div>
+<div class="c" id="inc"><h2>Citizen complaints</h2><select id="type"><option>Pothole</option><option>Water leak</option><option>Power cut</option><option>Garbage</option><option>Street light</option></select><input id="place" placeholder="Location"><button id="add">Submit complaint</button><div id="list" class="scroll"></div></div>
+<div class="c"><h2>Energy mix</h2><div id="energy"></div><label>Solar share<input type="range" id="solar" min="10" max="70" value="35"></label></div>
+<div class="c"><h2>Hospitals and transport</h2><div id="services"></div></div>
+<div class="c"><h2>6-hour forecast</h2><table id="fc"></table></div>
+<div class="c"><h2>Simulation history</h2><div class="scroll"><table id="hist"><tr><th>Time</th><th>Scenario</th><th>Score</th></tr></table></div><button id="csv">Download CSV</button></div>
+<div class="c" id="set"><h2>Settings</h2><label><input type="checkbox" id="auto"> Auto-run random simulations</label><br><label><input type="checkbox" id="light"> Light mode</label></div>
+</div>
+<div class="c" id="res" style="margin-bottom:10px;overflow:auto"><h2>Simulation results</h2><button id="all">Show results for all scenarios</button><div id="final" aria-live="polite"></div></div>
+<p style="text-align:center">CityNexus v2.0 | Simulated data for demonstration</p>
+<script src="script.js"></script></body></html>
