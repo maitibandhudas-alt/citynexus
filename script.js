@@ -1,20 +1,22 @@
-/* ==========================================
+/* =========================================================
    CITYNEXUS
    SMART CITY DIGITAL TWIN
    JAVASCRIPT
-   ========================================== */
+   ========================================================= */
 
 
-/* ==========================================
+/* =========================================================
    LIVE CLOCK
-   ========================================== */
+   ========================================================= */
 
 function updateClock() {
 
     const now = new Date();
 
+
     const timeElement =
         document.getElementById("time");
+
 
     const dateElement =
         document.getElementById("date");
@@ -47,20 +49,39 @@ function updateClock() {
 
 updateClock();
 
+
 setInterval(
     updateClock,
     1000
 );
 
 
-/* ==========================================
-   TOAST MESSAGE
-   ========================================== */
+
+/* =========================================================
+   TOAST
+   ========================================================= */
 
 function showToast(message) {
 
+    const oldToast =
+        document.querySelector(
+            ".city-toast"
+        );
+
+
+    if (oldToast) {
+
+        oldToast.remove();
+
+    }
+
+
     const toast =
         document.createElement("div");
+
+
+    toast.className =
+        "city-toast";
 
 
     toast.textContent =
@@ -70,32 +91,42 @@ function showToast(message) {
     toast.style.position =
         "fixed";
 
+
     toast.style.right =
         "20px";
+
 
     toast.style.bottom =
         "20px";
 
+
     toast.style.padding =
         "13px 18px";
+
 
     toast.style.background =
         "#071a2d";
 
+
     toast.style.color =
-        "white";
+        "#eaffff";
+
 
     toast.style.border =
         "1px solid #19d8ff";
 
+
     toast.style.borderRadius =
         "12px";
+
 
     toast.style.zIndex =
         "9999";
 
+
     toast.style.fontSize =
-        "13px";
+        "12px";
+
 
     toast.style.boxShadow =
         "0 0 30px rgba(25,216,255,.2)";
@@ -112,15 +143,16 @@ function showToast(message) {
             toast.remove();
 
         },
-        2000
+        2200
     );
 
 }
 
 
-/* ==========================================
+
+/* =========================================================
    MODAL
-   ========================================== */
+   ========================================================= */
 
 function openModal(
     title,
@@ -144,6 +176,7 @@ function openModal(
 }
 
 
+
 function closeModal() {
 
     document.getElementById(
@@ -153,9 +186,10 @@ function closeModal() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    AI EXPLANATION
-   ========================================== */
+   ========================================================= */
 
 function showAIExplanation() {
 
@@ -166,67 +200,67 @@ function showAIExplanation() {
         `
         <div class="log">
 
-        <strong>
-        SYNTHETIC AI ANALYSIS
-        </strong>
+            <strong>
+                SYNTHETIC AI ANALYSIS
+            </strong>
 
-        <br><br>
+            <br><br>
 
-        [01]
-        Heavy rainfall detected
+            [01]
+            Heavy rainfall detected
 
-        <br><br>
+            <br><br>
 
-        [02]
-        Drainage D14 pressure:
-        +31%
+            [02]
+            Drainage D14 pressure:
+            +31%
 
-        <br><br>
+            <br><br>
 
-        [03]
-        Drainage D18 pressure:
-        +27%
+            [03]
+            Drainage D18 pressure:
+            +27%
 
-        <br><br>
+            <br><br>
 
-        [04]
-        Low-elevation area overlap:
-        DETECTED
+            [04]
+            Low-elevation area overlap:
+            DETECTED
 
-        <br><br>
+            <br><br>
 
-        [05]
-        Traffic disruption probability:
-        +22%
+            [05]
+            Traffic disruption probability:
+            +22%
 
-        <br><br>
+            <br><br>
 
-        [06]
-        Composite flood risk:
-        87%
+            [06]
+            Composite flood risk:
+            87%
 
-        <br><br>
+            <br><br>
 
-        <span class="green">
-        RECOMMENDED RESPONSE
-        </span>
+            <span class="green">
+                RECOMMENDED RESPONSE
+            </span>
 
-        <br><br>
+            <br><br>
 
-        ✓ Open drainage gates
+            ✓ Open drainage gates
 
-        <br>
+            <br>
 
-        ✓ Redirect traffic
+            ✓ Redirect traffic
 
-        <br>
+            <br>
 
-        ✓ Alert emergency units
+            ✓ Alert emergency units
 
-        <br><br>
+            <br><br>
 
-        This is a synthetic demonstration
-        and not a real-world prediction.
+            This is a synthetic demonstration
+            and not a real-world prediction.
 
         </div>
         `
@@ -236,9 +270,10 @@ function showAIExplanation() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    SIMULATION
-   ========================================== */
+   ========================================================= */
 
 function runSimulation(
     scenario,
@@ -279,9 +314,10 @@ function runSimulation(
 }
 
 
-/* ==========================================
+
+/* =========================================================
    SIMULATION MENU
-   ========================================== */
+   ========================================================= */
 
 function openSimulation() {
 
@@ -291,30 +327,33 @@ function openSimulation() {
 
         `
         <p>
-        Test how the synthetic city reacts
-        to different crisis scenarios.
+            CITYNEXUS can simulate synthetic
+            city responses to different
+            emergency scenarios.
         </p>
+
+        <br>
 
         <div class="log">
 
-        🌧️ HEAVY RAIN
+            🌧️ HEAVY RAIN
 
-        <br><br>
+            <br><br>
 
-        🌡️ HEATWAVE
+            🌡️ HEATWAVE
 
-        <br><br>
+            <br><br>
 
-        〰️ EARTHQUAKE
+            〰️ EARTHQUAKE
 
-        <br><br>
+            <br><br>
 
-        🔐 CYBER ATTACK
+            🔐 CYBER ATTACK
 
-        <br><br>
+            <br><br>
 
-        Select a scenario from the dashboard
-        to start the simulation.
+            Select a scenario from the
+            dashboard to begin.
 
         </div>
         `
@@ -324,9 +363,10 @@ function openSimulation() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    AI ASSISTANT
-   ========================================== */
+   ========================================================= */
 
 function openAI() {
 
@@ -336,49 +376,51 @@ function openAI() {
 
         `
         <p>
-        <b>Current priority:</b>
-        Zone 4 flood risk.
+            Synthetic AI monitoring is currently
+            analyzing the city state.
         </p>
+
+        <br>
 
         <div class="log">
 
-        AI SYSTEM STATUS
+            AI SYSTEM STATUS
 
-        <br><br>
+            <br><br>
 
-        Drainage pressure:
-        ELEVATED
+            Drainage pressure:
+            <strong>ELEVATED</strong>
 
-        <br><br>
+            <br><br>
 
-        Flood risk:
-        HIGH
+            Flood risk:
+            <strong>HIGH</strong>
 
-        <br><br>
+            <br><br>
 
-        Traffic risk:
-        MODERATE
+            Traffic risk:
+            MODERATE
 
-        <br><br>
+            <br><br>
 
-        Emergency readiness:
-        96%
+            Emergency readiness:
+            96%
 
-        <br><br>
+            <br><br>
 
-        Suggested priority:
+            Priority:
 
-        <br>
+            <br><br>
 
-        1. Drainage control
+            1. Drainage control
 
-        <br>
+            <br>
 
-        2. Traffic redirection
+            2. Traffic redirection
 
-        <br>
+            <br>
 
-        3. Emergency coordination
+            3. Emergency coordination
 
         </div>
         `
@@ -388,9 +430,10 @@ function openAI() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    ANALYTICS
-   ========================================== */
+   ========================================================= */
 
 function openAnalytics() {
 
@@ -401,27 +444,33 @@ function openAnalytics() {
         `
         <div class="log">
 
-        WATER NETWORK ........ 98%
+            WATER NETWORK
+            ............ 98%
 
-        <br><br>
+            <br><br>
 
-        POWER GRID ............ 97%
+            POWER GRID
+            ............ 97%
 
-        <br><br>
+            <br><br>
 
-        TRAFFIC FLOW .......... 94%
+            TRAFFIC FLOW
+            .......... 94%
 
-        <br><br>
+            <br><br>
 
-        AIR QUALITY ........... GOOD
+            AIR QUALITY
+            ........... GOOD
 
-        <br><br>
+            <br><br>
 
-        EMERGENCY READY ....... 96%
+            EMERGENCY READY
+            ....... 96%
 
-        <br><br>
+            <br><br>
 
-        GREEN IMPACT .......... +22%
+            GREEN IMPACT
+            ........ +22%
 
         </div>
         `
@@ -431,9 +480,10 @@ function openAnalytics() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    REPORT
-   ========================================== */
+   ========================================================= */
 
 function openReport() {
 
@@ -444,47 +494,49 @@ function openReport() {
         `
         <div class="log">
 
-        CITYNEXUS
+            <strong>
+                CITYNEXUS
+            </strong>
 
-        <br>
+            <br>
 
-        DIGITAL TWIN REPORT
+            DIGITAL TWIN REPORT
 
-        <br><br>
+            <br><br>
 
-        SYSTEM STATUS:
-        OPERATIONAL
+            SYSTEM STATUS:
+            OPERATIONAL
 
-        <br><br>
+            <br><br>
 
-        PRIORITY:
-        ZONE 4 FLOOD RISK
+            PRIORITY:
+            ZONE 4 FLOOD RISK
 
-        <br><br>
+            <br><br>
 
-        RISK SCORE:
-        87%
+            RISK SCORE:
+            87%
 
-        <br><br>
+            <br><br>
 
-        RECOMMENDED ACTIONS:
+            RECOMMENDED ACTIONS:
 
-        <br><br>
+            <br><br>
 
-        ✓ Drainage management
+            ✓ Drainage management
 
-        <br>
+            <br>
 
-        ✓ Traffic redirection
+            ✓ Traffic redirection
 
-        <br>
+            <br>
 
-        ✓ Emergency coordination
+            ✓ Emergency coordination
 
-        <br><br>
+            <br><br>
 
-        DATA:
-        SYNTHETIC DEMONSTRATION DATA
+            DATA TYPE:
+            SYNTHETIC DEMONSTRATION DATA
 
         </div>
         `
@@ -494,9 +546,10 @@ function openReport() {
 }
 
 
-/* ==========================================
+
+/* =========================================================
    SEARCH
-   ========================================== */
+   ========================================================= */
 
 const search =
     document.getElementById(
@@ -508,7 +561,7 @@ if (search) {
 
     search.addEventListener(
         "keydown",
-        function (event) {
+        function(event) {
 
             if (
                 event.key === "Enter"
@@ -532,7 +585,7 @@ if (search) {
 
 
                 showToast(
-                    "Searching for: " +
+                    "Searching: " +
                     value
                 );
 
@@ -544,9 +597,10 @@ if (search) {
 }
 
 
-/* ==========================================
-   CITY ANALYTICS GRAPH
-   ========================================== */
+
+/* =========================================================
+   ANALYTICS GRAPH
+   ========================================================= */
 
 const canvas =
     document.getElementById(
@@ -591,6 +645,7 @@ if (canvas) {
         const width =
             rect.width;
 
+
         const height =
             150;
 
@@ -608,6 +663,7 @@ if (canvas) {
         ctx.strokeStyle =
             "#16304a";
 
+
         ctx.lineWidth =
             1;
 
@@ -620,19 +676,23 @@ if (canvas) {
 
             ctx.beginPath();
 
+
             ctx.moveTo(
                 0,
                 y
             );
+
 
             ctx.lineTo(
                 width,
                 y
             );
 
+
             ctx.stroke();
 
         }
+
 
 
         /* DATA */
@@ -689,8 +749,9 @@ if (canvas) {
         ];
 
 
+
         datasets.forEach(
-            function (
+            function(
                 values,
                 index
             ) {
@@ -698,14 +759,16 @@ if (canvas) {
                 ctx.strokeStyle =
                     colors[index];
 
+
                 ctx.lineWidth =
                     2;
+
 
                 ctx.beginPath();
 
 
                 values.forEach(
-                    function (
+                    function(
                         value,
                         i
                     ) {
@@ -713,15 +776,21 @@ if (canvas) {
                         const x =
                             5 +
                             i *
-                            (width - 10) /
-                            (values.length - 1);
+                            (
+                                width - 10
+                            ) /
+                            (
+                                values.length - 1
+                            );
 
 
                         const y =
                             height -
                             15 -
                             value *
-                            (height - 30) /
+                            (
+                                height - 30
+                            ) /
                             100;
 
 
@@ -768,9 +837,10 @@ if (canvas) {
 }
 
 
-/* ==========================================
-   CLOSE MODAL WHEN CLICKING OUTSIDE
-   ========================================== */
+
+/* =========================================================
+   CLOSE MODAL BY CLICKING OUTSIDE
+   ========================================================= */
 
 const modal =
     document.getElementById(
@@ -782,7 +852,7 @@ if (modal) {
 
     modal.addEventListener(
         "click",
-        function (event) {
+        function(event) {
 
             if (
                 event.target === modal
