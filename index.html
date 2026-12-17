@@ -24,6 +24,7 @@ body.light{filter:invert(1) hue-rotate(180deg)}
 </style></head><body>
 <header><div><h1>CITY<i>NEXUS</i></h1><p>See problems before they become crises.</p></div><div>● Live <span id="clock"></span> | Sayandeep Maiti</div></header>
 <nav><a href="#dash">Dashboard</a><a href="#sim">Simulations</a><a href="#ana">Analytics</a><a href="#rep">Reports</a><a href="#res">Results</a><a href="#zones">Zones</a><a href="#ai">AI Assistant</a><a href="#inc">Complaints</a><a href="#set">Settings</a></nav>
+<div class="c" id="live" style="margin-bottom:10px;--a:#22c55e"><h2>Live city data (real)</h2><input id="cityname" placeholder="Type a city name" value="Kolkata"><button id="go">Show</button><div id="now" aria-live="polite">Loading...</div><table id="next"></table><p>Source: <a href="https://open-meteo.com/" style="color:#7dd3fc">Open-Meteo</a> weather and air quality models. The sections below are simulations.</p></div>
 <div class="g k" id="dash"></div>
 <div class="g m">
 <div class="c"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span id="weather"></span><button id="view">Switch to 2D</button></div><canvas id="city" width="900" height="460" aria-label="Animated city map"></canvas></div>
@@ -49,3 +50,4 @@ body.light{filter:invert(1) hue-rotate(180deg)}
 <div class="c" id="res" style="margin-bottom:10px;overflow:auto"><h2>Simulation results</h2><button id="all">Show results for all scenarios</button><div id="final" aria-live="polite"></div></div>
 <p style="text-align:center">CityNexus v2.0 | Simulated data for demonstration</p>
 <script src="script.js"></script></body></html>
+                                                                                                                                                                                                                                                           
