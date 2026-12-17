@@ -8,9 +8,9 @@ CityNexus is an interactive smart-city dashboard simulation built with HTML, CSS
 
 🌐 Project Links
 
-- 🚀 Live Demo: "CityNexus Live Demo" (YOUR_GITHUB_PAGES_LINK)
-- 💻 GitHub Repository: "CityNexus Repository" (https://github.com/maitibandhudas-alt/citynexus)
-- 💼 LinkedIn: "My LinkedIn Profile" (YOUR_LINKEDIN_PROFILE_LINK)
+- 🚀 Live Demo: https://maitibandhudas-alt.github.io/citynexus/
+- 💻 GitHub Repository: https://github.com/maitibandhudas-alt/citynexus
+- 💼 LinkedIn: YOUR_LINKEDIN_PROFILE_LINK
 
 🚀 Features
 
