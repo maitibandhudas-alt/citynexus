@@ -115,3 +115,29 @@ setInterval(()=>{if(prev&&!active)$('final').innerHTML=single(prev);
  if(active&&!prev)$('final').textContent=active+' is running. Results appear when it ends.';prev=active;},500);
 $('all').onclick=()=>{const n=Object.keys(S).sort((a,b)=>score(a)-score(b));
  $('final').innerHTML='<table><tr><th>Scenario (worst first)</th><th>Score</th><th>People</th><th>Verdict</th></tr>'+n.map(x=>`<tr><td>${x}</td><td>${score(x)}</td><td>${S[x].people.toLocaleString()}</td><td>${verdict(score(x))}</td></tr>`).join('')+'</table>'+n.map(single).join('');};
+
+// ===== LIVE DATA: change these two lines to customise =====
+const DEFAULT_CITY='Kolkata';
+const HOURS=8;
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();}
+async function live(name){
+ $('now').textContent='Loading...';$('next').innerHTML='';
+ try{
+  const g=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(name));
+  if(!g.results){$('now').textContent='City not found. Check the spelling.';return;}
+  const p=g.results[0],at=`latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto`;
+  const [w,a]=await Promise.all([
+   getJSON(`https://api.open-meteo.com/v1/forecast?${at}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&hourly=temperature_2m,precipitation_probability&forecast_hours=${HOURS}`),
+   getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&current=us_aqi,pm2_5`)]);
+  const c=w.current,q=a.current,tips=[];
+  if(c.temperature_2m>=38)tips.push('Very hot: stay indoors at noon and drink water.');
+  if(Math.max(...w.hourly.precipitation_probability)>=60)tips.push('Rain likely: carry an umbrella.');
+  if(q.us_aqi>100)tips.push('Air is unhealthy for sensitive people: consider a mask.');
+  $('now').textContent=`${p.name}, ${p.country||''}: ${c.temperature_2m}°C, humidity ${c.relative_humidity_2m}%, wind ${c.wind_speed_10m} km/h, rain ${c.precipitation} mm. US AQI ${q.us_aqi??'n/a'}, PM2.5 ${q.pm2_5??'n/a'} µg/m³. ${tips.join(' ')||'No special advice right now.'}`;
+  $('next').innerHTML='<tr><th>Time</th><th>Temp</th><th>Rain chance</th></tr>'+w.hourly.time.map((t,i)=>`<tr><td>${t.slice(11)}</td><td>${w.hourly.temperature_2m[i]}°C</td><td>${w.hourly.precipitation_probability[i]}%</td></tr>`).join('');
+ }catch(e){$('now').textContent='Live data could not load. Check your internet and try again.';}
+}
+$('go').onclick=()=>{const n=$('cityname').value.trim();if(n)live(n);};
+$('cityname').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
+$('cityname').value=DEFAULT_CITY;live(DEFAULT_CITY);
+                                                           
