@@ -6,6 +6,12 @@ CityNexus is an interactive smart-city dashboard simulation built with HTML, CSS
 
 «See problems before they become crises.»
 
+🌐 Project Links
+
+- 🚀 Live Demo: "CityNexus Live Demo" (YOUR_GITHUB_PAGES_LINK)
+- 💻 GitHub Repository: "CityNexus Repository" (https://github.com/maitibandhudas-alt/citynexus)
+- 💼 LinkedIn: "My LinkedIn Profile" (YOUR_LINKEDIN_PROFILE_LINK)
+
 🚀 Features
 
 - 🌐 Smart city dashboard
@@ -38,7 +44,7 @@ CityNexus is an interactive smart-city dashboard simulation built with HTML, CSS
 
 CityNexus is designed as a prototype for a future smart-city management platform.
 
-The concept is to bring different city systems together into a single dashboard so that users can observe conditions, simulate emergency situations, and understand how different parts of a city respond.
+The concept is to bring different city systems together into a single dashboard so users can observe conditions, simulate emergency situations, and understand how different parts of a city respond.
 
 The project currently uses demonstration/simulated data and is intended for educational, portfolio, and prototype purposes.
 
@@ -57,18 +63,17 @@ These simulations demonstrate how city indicators and infrastructure conditions 
 📁 Project Structure
 
 CityNexus/
-│
 ├── index.html
 ├── script.js
 └── README.md
 
 ▶️ How to Run
 
-Option 1 — GitHub Pages
+GitHub Pages
 
-Open the deployed GitHub Pages website in your browser.
+Open the Live Demo link above to launch the project directly in your browser.
 
-Option 2 — Local
+Local
 
 1. Download or clone this repository.
 2. Keep "index.html" and "script.js" in the same folder.
@@ -82,14 +87,12 @@ The displayed city information is demonstration data and should not be considere
 
 🔮 Future Improvements
 
-Possible future versions could include:
-
 - Real-time weather APIs
 - Real traffic data
 - Real air-quality data
 - Interactive city maps
 - IoT sensor integration
-- Machine-learning based prediction
+- Machine-learning-based prediction
 - Real emergency alert systems
 - Advanced data visualization
 - User authentication
@@ -100,7 +103,7 @@ Possible future versions could include:
 
 CityNexus v2.0
 
-A smart-city dashboard simulation created to explore how technology, data, simulation, and artificial intelligence can help cities become more responsive and sustainable.
+A smart-city dashboard simulation exploring how technology, data, simulation, and artificial intelligence can help cities become more responsive and sustainable.
 
 ---
 
