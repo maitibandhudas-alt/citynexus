@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITYNEXUS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#01040f;display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:1600px}
+#bg{width:100%;display:block;user-select:none}
+
+/* Invisible working layer - exactly over your picture */
+.hot{position:absolute;background:transparent;border:none;cursor:pointer;border-radius:12px;z-index:5}
+.hot:hover{background:rgba(56,189,248,.15);outline:1px solid rgba(56,189,248,.6)}
+
+/* Live data written OVER the picture, same place */
+.live{position:absolute;color:#e0f2fe;z-index:6;font-weight:bold;text-shadow:0 0 8px #000;pointer-events:none}
+#clock{top:3.2%;right:17%;font-size:clamp(8px,1vw,15px);background:#020617;padding:2px 6px}
+#weatherBox{top:76.5%;left:14.2%;width:18%;font-size:clamp(7px,.95vw,14px);line-height:1.9;background:rgba(2,10,30,.92);padding:4px 8px;border-radius:8px}
+#aiBox{top:83%;left:44.5%;width:18%;text-align:center;font-size:clamp(7px,.9vw,13px);background:#1e293b;padding:8px;border-radius:14px}
+#simBox{top:68.5%;left:36%;width:20%;text-align:center;font-size:clamp(7px,.9vw,13px);color:#67e8f9}
+
+/* Popup panel */
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:99}
+#panel div{background:#07142e;color:white;border:1px solid #2563eb;box-shadow:0 0 30px #2563eb;border-radius:18px;padding:25px;width:min(92%,480px)}
+#panel button{width:100%;padding:12px;margin-top:18px;border:none;border-radius:12px;background:linear-gradient(90deg,#06b6d4,#7c3aed);color:white;font-weight:bold;cursor:pointer}
+input{width:100%;padding:12px;margin-top:12px;border-radius:10px;border:1px solid #2563eb;background:#020617;color:white}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- YOUR EXACT PICTURE -->
+  <img id="bg" src="dashboard.png" alt="CITYNEXUS">
+
+  <!-- LIVE CLOCK over old clock -->
+  <div class="live" id="clock"></div>
+  <div class="live" id="weatherBox">Loading live data...</div>
+  <div class="live" id="aiBox">Hello! How can I help you today?</div>
+  <div class="live" id="simBox"></div>
+
+  <!-- SIDEBAR working -->
+  <button class="hot" style="left:1%;top:13%;width:10.5%;height:4%" onclick="show('Dashboard','Live overview is active. Water 98% | Power 97% | Traffic 94% | AQI 42')"></button>
+  <button class="hot" style="left:1%;top:17.5%;width:10.5%;height:4%" onclick="document.getElementById('simBtn').click()"></button>
+  <button class="hot" style="left:1%;top:22%;width:10.5%;height:4%" onclick="show('Analytics','Last 24h: Water, Power, Traffic and Air are all stable and rising.')"></button>
+  <button class="hot" style="left:1%;top:26.5%;width:10.5%;height:4%" onclick="ask('tips')"></button>
+  <button class="hot" style="left:1%;top:31%;width:10.5%;height:4%" onclick="downloadReport()"></button>
+  <button class="hot" style="left:1%;top:35.5%;width:10.5%;height:4%" onclick="show('Zones','Zone 1: Normal<br>Zone 2: Normal<br>Zone 3: Normal<br>Zone 4: ⚠️ Flood Risk High')"></button>
+  <button class="hot" style="left:1%;top:40%;width:10.5%;height:4%" onclick="reportProblem()"></button>
+  <button class="hot" style="left:1%;top:44.5%;width:10.5%;height:4%" onclick="show('Settings','Theme: Neon Dark<br>Language: English<br>Live Mode: ON<br>Notifications: ON')"></button>
+
+  <!-- SEARCH -->
+  <button class="hot" style="left:13%;top:2.2%;width:42%;height:4.5%" onclick="searchCity()"></button>
+
+  <!-- 5 KPI CARDS -->
+  <button class="hot" style="left:13%;top:8%;width:16.5%;height:11%" onclick="show('💧 Water Network Health','98% Healthy<br>Pressure: Normal<br>Leakage: None<br>+2% from yesterday')"></button>
+  <button class="hot" style="left:30%;top:8%;width:16.5%;height:11%" onclick="show('⚡ Power Supply','97% Stable<br>Grid Load: Normal<br>Outage: None')"></button>
+  <button class="hot" style="left:47%;top:8%;width:16.5%;height:11%" onclick="ask('traffic')"></button>
+  <button class="hot" style="left:64%;top:8%;width:16.5%;height:11%" onclick="show('🍃 Air Quality','Good<br>AQI: 42<br>PM2.5: Low<br>Safe for outdoor activity')"></button>
+  <button class="hot" style="left:81%;top:8%;width:17.5%;height:11%" onclick="show('🛡️ Emergency Ready','96% Ready<br>Ambulance, Fire, Police: All Active')"></button>
+
+  <!-- MAP PILLS -->
+  <button class="hot" style="left:38%;top:28%;width:11%;height:4%" onclick="show('💧 Water Healthy','Zone 2 water supply is healthy.')"></button>
+  <button class="hot" style="left:62%;top:26%;width:12%;height:4%" onclick="show('🍃 Air Quality Good','AQI 42 in this zone.')"></button>
+  <button class="hot" style="left:78%;top:33%;width:13%;height:4%" onclick="show('⚠️ Flood Risk Moderate','Water level rising. Pumps activated.')"></button>
+  <button class="hot" style="left:32%;top:42%;width:11%;height:4%" onclick="ask('traffic')"></button>
+  <button class="hot" style="left:58%;top:44%;width:11%;height:4%" onclick="show('⚡ Power Stable','No fault in this grid.')"></button>
+
+  <!-- AI ALERT -->
+  <button class="hot" style="left:82%;top:40%;width:16%;height:5%" onclick="show('⚠️ Flood Risk Detected in Zone 4','Risk: <b style=color:red>High</b><br>Cause: Heavy Rainfall<br>Affected: Zone 4<br>Est. Impact: ~12:00 PM<br><br>✅ Check drains<br>✅ Monitor water<br>✅ Alert hospitals')"></button>
+
+  <!-- SIMULATION 4 OPTIONS + START -->
+  <button class="hot" style="left:36.5%;top:58%;width:4.5%;height:7%" onclick="selectSim('Heavy Rain','Flood in Zone 4, Traffic drops to 68%, Water pressure high')"></button>
+  <button class="hot" style="left:41.5%;top:58%;width:4.5%;height:7%" onclick="selectSim('Heatwave','42°C, Power load 96%, Water demand +30%')"></button>
+  <button class="hot" style="left:46.5%;top:58%;width:4.5%;height:7%" onclick="selectSim('Earthquake','5.6 magnitude, Power 58%, Roads blocked in Zone 1')"></button>
+  <button class="hot" style="left:51.5%;top:58%;width:4.5%;height:7%" onclick="selectSim('Cycle Attack','Cyber attack on grid, Power drops to 62%, AI firewall active')"></button>
+  <button class="hot" id="simBtn" style="left:36.5%;top:65.5%;width:19.5%;height:4.5%" onclick="runSim()"></button>
+
+  <!-- LIVE CITY BUTTONS -->
+  <button class="hot" style="left:14%;top:72%;width:5.5%;height:3.5%" onclick="loadWeather(22.57,88.36,'Kolkata')"></button>
+  <button class="hot" style="left:20%;top:72%;width:5%;
