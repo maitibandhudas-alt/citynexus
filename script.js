@@ -1,72 +1,105 @@
-// ======================================
-// CITYNEXUS V3.0
-// LIVE CITY WEATHER + GEOGRAPHIC MAP
-// ======================================
+/* =========================================
+   CITYNEXUS v3.0
+   Smart City Intelligence Platform
+   ========================================= */
 
 let currentCity = "Kolkata";
+let currentCountry = "India";
 let currentWeather = null;
-let currentCoordinates = null;
+let currentAir = null;
+let currentForecast = null;
 let selectedSimulation = "";
+let cityCoordinates = {lat:22.5726, lon:88.3639};
+
+const $ = id => document.getElementById(id);
+
 
 // CLOCK
 
 function updateClock(){
- document.getElementById("clock").textContent =
- new Date().toLocaleString();
+  $("clock").textContent = new Date().toLocaleString();
 }
-
-setInterval(updateClock,1000);
 updateClock();
+setInterval(updateClock,1000);
 
 
-// MAP INITIALIZATION
+// MAP
 
-const map = L.map("map",{
- zoomControl:true
+const map = L.map("map", {
+  zoomControl:true
 }).setView([22.5726,88.3639],12);
 
-L.tileLayer(
- "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
- {
-  attribution:'&copy; OpenStreetMap contributors',
-  maxZoom:19
- }
+const streetLayer = L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  {
+    attribution:"© OpenStreetMap © CARTO",
+    maxZoom:19
+  }
 ).addTo(map);
 
+const satelliteLayer = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    attribution:"Tiles © Esri",
+    maxZoom:19
+  }
+);
+
 let cityMarker = L.marker([22.5726,88.3639]).addTo(map);
+let zoneMarkers = [];
 
-cityMarker.bindPopup("Kolkata, India");
+cityMarker.bindPopup("<b>Kolkata, India</b>");
 
+function addCityZones(lat,lon){
 
-// WEATHER DESCRIPTION
+  zoneMarkers.forEach(marker => map.removeLayer(marker));
+  zoneMarkers = [];
 
-function weatherDescription(code){
+  const zones = [
+    {name:"Water Network",icon:"💧",color:"#00cfff",lat:.012,lon:.015},
+    {name:"Power Station",icon:"⚡",color:"#ffd34d",lat:-.014,lon:.022},
+    {name:"Traffic Junction",icon:"🚘",color:"#00e5a0",lat:.018,lon:-.019},
+    {name:"Healthcare Zone",icon:"🏥",color:"#b36bff",lat:-.021,lon:-.012},
+    {name:"Public Transport",icon:"🚆",color:"#ff5079",lat:.004,lon:-.027}
+  ];
 
- const descriptions = {
- 0:"Clear Sky ☀️",
- 1:"Mainly Clear 🌤️",
- 2:"Partly Cloudy ⛅",
- 3:"Overcast ☁️",
- 45:"Foggy 🌫️",
- 48:"Depositing Rime Fog 🌫️",
- 51:"Light Drizzle 🌧️",
- 53:"Moderate Drizzle 🌧️",
- 55:"Dense Drizzle 🌧️",
- 61:"Slight Rain 🌦️",
- 63:"Moderate Rain 🌧️",
- 65:"Heavy Rain 🌧️",
- 71:"Slight Snow ❄️",
- 73:"Moderate Snow ❄️",
- 75:"Heavy Snow ❄️",
- 80:"Rain Showers 🌧️",
- 81:"Moderate Rain Showers 🌧️",
- 82:"Violent Rain Showers ⛈️",
- 95:"Thunderstorm ⛈️",
- 96:"Thunderstorm with Hail ⛈️",
- 99:"Severe Thunderstorm ⛈️"
- };
+  zones.forEach(zone => {
 
- return descriptions[code] || "Weather data available";
+    const marker = L.circleMarker(
+      [lat + zone.lat, lon + zone.lon],
+      {
+        radius:9,
+        color:zone.color,
+        fillColor:zone.color,
+        fillOpacity:.9,
+        weight:2
+      }
+    ).addTo(map);
+
+    marker.bindPopup(`
+      <b>${zone.icon} ${zone.name}</b><br>
+      Illustrative city zone.<br>
+      Actual infrastructure sensors are not connected.
+    `);
+
+    zoneMarkers.push(marker);
+  });
+}
+
+function setMapMode(mode,button){
+
+  if(mode === "satellite"){
+    map.removeLayer(streetLayer);
+    satelliteLayer.addTo(map);
+  }else{
+    map.removeLayer(satelliteLayer);
+    streetLayer.addTo(map);
+  }
+
+  document.querySelectorAll(".map-controls button")
+    .forEach(b=>b.classList.remove("active"));
+
+  button.classList.add("active");
 }
 
 
@@ -74,295 +107,362 @@ function weatherDescription(code){
 
 async function searchCity(){
 
- const input = document
- .getElementById("citySearch")
- .value.trim();
+  const input = $("citySearch");
+  const city = input.value.trim();
 
- if(!input){
-  alert("Please enter a city name.");
-  return;
- }
-
- const button = document.querySelector(".search-area button");
-
- button.disabled = true;
- button.textContent = "Searching...";
-
- try{
-
-  const url =
-  "https://geocoding-api.open-meteo.com/v1/search?name="+
-  encodeURIComponent(input)+
-  "&count=1&language=en&format=json";
-
-  const response = await fetch(url);
-
-  if(!response.ok) throw new Error("Geocoding service unavailable.");
-
-  const data = await response.json();
-
-  if(!data.results || data.results.length===0){
-   throw new Error("City not found. Try another city name.");
+  if(!city){
+    alert("Enter a city name first.");
+    return;
   }
 
-  const city = data.results[0];
+  const button = document.querySelector(".search button");
+  button.disabled = true;
+  button.textContent = "Searching...";
 
-  currentCity = city.name;
+  try{
 
-  currentCoordinates = {
-   lat:city.latitude,
-   lon:city.longitude,
-   country:city.country || ""
-  };
+    const response = await fetch(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+      encodeURIComponent(city) +
+      "&count=5&language=en&format=json"
+    );
 
-  await loadWeather();
+    if(!response.ok) throw new Error("Location service unavailable.");
 
-  map.setView(
-   [city.latitude,city.longitude],
-   12,
-   {animate:true}
-  );
+    const data = await response.json();
 
-  cityMarker.setLatLng([
-   city.latitude,
-   city.longitude
-  ]);
+    if(!data.results || data.results.length === 0){
+      throw new Error("City not found. Try another name.");
+    }
 
-  cityMarker.bindPopup(
-   "<b>"+city.name+", "+
-   (city.country || "")+
-   "</b>"
-  ).openPopup();
+    // Prefer a city or populated settlement result.
+    const location = data.results.find(
+      item => ["city","town","village","municipality"].includes(item.feature_code?.toLowerCase())
+    ) || data.results[0];
 
-  document.getElementById("mapCity").textContent =
-   city.name;
+    currentCity = location.name;
+    currentCountry = location.country || "";
+    cityCoordinates = {
+      lat:location.latitude,
+      lon:location.longitude
+    };
 
-  document.getElementById("mapInfoCity").textContent =
-   city.name+", "+(city.country || "");
+    $("cityName").textContent = currentCity + ", " + currentCountry;
+    $("alertCity").textContent = currentCity;
 
-  document.getElementById("alertCity").textContent =
-   city.name;
+    cityMarker.setLatLng([
+      location.latitude,
+      location.longitude
+    ]);
 
-  document.getElementById("weatherLocation").textContent =
-   city.name+", "+(city.country || "");
+    cityMarker.bindPopup(
+      `<b>${currentCity}, ${currentCountry}</b>`
+    );
 
-  document.getElementById("message").textContent =
-   "City successfully loaded.";
+    map.flyTo(
+      [location.latitude,location.longitude],
+      12,
+      {duration:1.5}
+    );
 
- }catch(error){
+    addCityZones(location.latitude,location.longitude);
 
-  document.getElementById("message").textContent =
-   error.message;
+    $("mapInfo").innerHTML =
+      `<strong>${currentCity}, ${currentCountry}</strong><br>
+       Loading live information...`;
 
-  alert(error.message);
+    $("message").textContent = "Loading city data...";
 
- }finally{
+    await loadWeather(location.latitude,location.longitude);
 
-  button.disabled = false;
-  button.textContent = "Search";
+    $("message").textContent =
+      "City updated successfully: " + currentCity;
 
- }
+    input.value = "";
 
+    $("mapCard").scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+
+  }catch(error){
+
+    $("message").textContent = error.message;
+    alert(error.message);
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "Search";
+
+  }
 }
 
 
-// LIVE WEATHER API
+// WEATHER DESCRIPTION
 
-async function loadWeather(){
+function weatherDescription(code){
 
- if(!currentCoordinates) return;
+  const descriptions = {
+    0:"Clear Sky ☀️",
+    1:"Mainly Clear 🌤️",
+    2:"Partly Cloudy ⛅",
+    3:"Overcast ☁️",
+    45:"Foggy 🌫️",
+    48:"Foggy 🌫️",
+    51:"Light Drizzle 🌧️",
+    53:"Moderate Drizzle 🌧️",
+    55:"Heavy Drizzle 🌧️",
+    61:"Slight Rain 🌦️",
+    63:"Moderate Rain 🌧️",
+    65:"Heavy Rain 🌧️",
+    71:"Light Snow ❄️",
+    73:"Moderate Snow ❄️",
+    75:"Heavy Snow ❄️",
+    80:"Rain Showers 🌧️",
+    81:"Moderate Showers 🌧️",
+    82:"Heavy Showers ⛈️",
+    95:"Thunderstorm ⛈️",
+    96:"Thunderstorm with Hail ⛈️",
+    99:"Severe Thunderstorm ⛈️"
+  };
 
- const {lat,lon} = currentCoordinates;
+  return descriptions[code] || "Weather unavailable";
+}
 
- const url =
- "https://api.open-meteo.com/v1/forecast?"+
- "latitude="+lat+
- "&longitude="+lon+
- "&current=temperature_2m,relative_humidity_2m,"+
- "apparent_temperature,is_day,precipitation,"+
- "weather_code,wind_speed_10m"+
- "&hourly=temperature_2m,precipitation_probability"+
- "&timezone=auto&forecast_days=2";
 
- try{
+// WEATHER API
+
+async function loadWeather(lat,lon){
+
+  const url =
+    "https://api.open-meteo.com/v1/forecast?" +
+    "latitude=" + lat +
+    "&longitude=" + lon +
+    "&current=temperature_2m,relative_humidity_2m," +
+    "apparent_temperature,is_day,precipitation," +
+    "weather_code,wind_speed_10m" +
+    "&hourly=temperature_2m,precipitation_probability" +
+    "&timezone=auto&forecast_days=2";
 
   const response = await fetch(url);
 
-  if(!response.ok) throw new Error("Weather service unavailable.");
+  if(!response.ok){
+    throw new Error("Weather information unavailable.");
+  }
 
   const data = await response.json();
 
   currentWeather = data.current;
+  currentForecast = data.hourly;
+
+  displayWeather(data);
+
+  await loadAirQuality(lat,lon);
+
+}
+
+
+// DISPLAY WEATHER
+
+function displayWeather(data){
 
   const w = data.current;
-
-  document.getElementById("temperature").textContent =
-   w.temperature_2m+"°C";
-
-  document.getElementById("humidity").textContent =
-   w.relative_humidity_2m+"%";
-
-  document.getElementById("wind").textContent =
-   w.wind_speed_10m+" km/h";
-
   const description = weatherDescription(w.weather_code);
 
-  document.getElementById("weatherDescription").textContent =
-   description;
+  $("temp").textContent = w.temperature_2m + "°C";
+  $("humidity").textContent = w.relative_humidity_2m + "%";
+  $("wind").textContent = w.wind_speed_10m + " km/h";
 
-  document.getElementById("weatherLocation").textContent =
-   currentCity+", "+currentCoordinates.country+
-   " | Local time: "+data.current.time.replace("T"," ");
+  $("alertWeather").textContent = description;
 
-  document.getElementById("mapInfo").innerHTML =
-   "<strong>"+currentCity+"</strong><br>"+
-   "🌡 "+w.temperature_2m+"°C<br>"+
-   "💧 Humidity: "+w.relative_humidity_2m+"%<br>"+
-   "💨 Wind: "+w.wind_speed_10m+" km/h";
+  $("mapInfo").innerHTML = `
+    <strong>${currentCity}, ${currentCountry}</strong><br>
+    🌡 ${w.temperature_2m}°C<br>
+    💧 Humidity: ${w.relative_humidity_2m}%<br>
+    💨 Wind: ${w.wind_speed_10m} km/h<br>
+    🌧 Rain: ${w.precipitation} mm
+  `;
 
-  document.getElementById("alertWeather").textContent =
-   description;
+  const riskyWeather =
+    [65,82,95,96,99].includes(w.weather_code) ||
+    w.precipitation >= 10;
 
-  document.getElementById("alertText").textContent =
-   "Current weather: "+description+
-   ". Temperature: "+w.temperature_2m+"°C.";
+  $("alertStatus").textContent =
+    riskyWeather ? "Weather Alert" : "Systems Normal";
 
-  updateWeatherAlert(w.weather_code);
+  $("alertStatus").style.color =
+    riskyWeather ? "#ff5778" : "#00e5a0";
 
-  const hourly = data.hourly;
-  const tbody = document.getElementById("weatherData");
+  $("alertText").textContent =
+    description +
+    " Temperature: " + w.temperature_2m +
+    "°C. Humidity: " + w.relative_humidity_2m +
+    "%. Wind: " + w.wind_speed_10m + " km/h.";
 
-  const start = hourly.time.findIndex(
-   t=>t>=w.time
+  displayForecast(data.hourly,w.time);
+  drawAnalytics(data);
+}
+
+
+// HOURLY FORECAST
+
+function displayForecast(hourly,currentTime){
+
+  let start = hourly.time.findIndex(
+    time => time >= currentTime
   );
 
-  const firstIndex = start>=0 ? start : 0;
+  if(start < 0) start = 0;
 
-  let rows = "";
+  let html = "";
 
-  for(let i=firstIndex;i<firstIndex+8 && i<hourly.time.length;i++){
+  for(let i=start;i<Math.min(start+8,hourly.time.length);i++){
 
-   rows += `
-   <tr>
-    <td>${hourly.time[i].substring(11,16)}</td>
-    <td>${hourly.temperature_2m[i]}°C</td>
-    <td>${hourly.precipitation_probability[i] ?? "--"}%</td>
-   </tr>`;
-
+    html += `
+      <tr>
+        <td>${hourly.time[i].substring(11,16)}</td>
+        <td>${hourly.temperature_2m[i]}°C</td>
+        <td>${hourly.precipitation_probability[i] ?? "--"}%</td>
+      </tr>
+    `;
   }
 
-  tbody.innerHTML = rows;
-
-  // The API's weather code is not an AQI measurement.
-  document.getElementById("air").textContent =
-   "Unavailable";
-
-  document.getElementById("aqi").textContent =
-   "Requires air-quality API";
-
- }catch(error){
-
-  document.getElementById("weatherDescription").textContent =
-   "Weather unavailable";
-
-  document.getElementById("weatherData").innerHTML =
-   "<tr><td colspan='3'>Unable to load forecast.</td></tr>";
-
-  document.getElementById("mapInfo").innerHTML =
-   "Weather service unavailable.";
-
-  throw error;
- }
-
+  $("weatherData").innerHTML = html;
 }
 
 
-// WEATHER ALERT
+// AIR QUALITY API
 
-function updateWeatherAlert(code){
+async function loadAirQuality(lat,lon){
 
- const alertStatus =
- document.getElementById("alertStatus");
+  try{
 
- if([65,82,95,96,99].includes(code)){
+    const url =
+      "https://air-quality-api.open-meteo.com/v1/air-quality?" +
+      "latitude=" + lat +
+      "&longitude=" + lon +
+      "&current=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide" +
+      "&timezone=auto";
 
-  alertStatus.textContent = "Severe Weather Code";
+    const response = await fetch(url);
 
-  alertStatus.style.color = "#ff5578";
+    if(!response.ok) throw new Error("AQI unavailable");
 
- }else if([61,63,80,81,82,51,53,55].includes(code)){
+    const data = await response.json();
 
-  alertStatus.textContent = "Rain Conditions";
+    currentAir = data.current;
 
-  alertStatus.style.color = "#ffd04c";
+    const aqi = currentAir.us_aqi;
 
- }else{
+    $("airValue").textContent =
+      aqi == null ? "N/A" : aqi;
 
-  alertStatus.textContent = "Weather Status Updated";
+    $("airSub").textContent =
+      "US AQI · " + airLabel(aqi);
 
-  alertStatus.style.color = "#00e5a0";
+  }catch(error){
 
- }
+    currentAir = null;
+    $("airValue").textContent = "N/A";
+    $("airSub").textContent = "Data unavailable";
 
+  }
+}
+
+function airLabel(aqi){
+
+  if(aqi == null) return "Unavailable";
+  if(aqi <= 50) return "Good";
+  if(aqi <= 100) return "Moderate";
+  if(aqi <= 150) return "Sensitive groups";
+  if(aqi <= 200) return "Unhealthy";
+  if(aqi <= 300) return "Very Unhealthy";
+
+  return "Hazardous";
 }
 
 
-// WEATHER REFRESH
+// QUICK CITY BUTTONS
 
-async function runWeatherCheck(){
+function quickCity(city){
+  $("citySearch").value = city;
+  searchCity();
+}
 
- try{
-  await loadWeather();
-
-  document.getElementById("message").textContent =
-   "Weather information refreshed.";
-
- }catch(error){
-
-  document.getElementById("message").textContent =
-   "Unable to refresh weather.";
-
- }
-
+function focusSearch(){
+  $("citySearch").focus();
 }
 
 
-// SIMULATIONS
+// ALERT DETAILS
 
-function simulate(type){
+function checkConditions(){
 
- selectedSimulation = type;
+  if(!currentWeather){
+    alert("Weather data is not available.");
+    return;
+  }
 
- document.getElementById("simulationResult").textContent =
- "Selected: "+type;
+  const w = currentWeather;
+  const a = currentAir;
 
+  alert(
+    "CITYNEXUS CITY REPORT\n\n" +
+    "City: " + currentCity + "\n" +
+    "Country: " + currentCountry + "\n\n" +
+    "Temperature: " + w.temperature_2m + "°C\n" +
+    "Humidity: " + w.relative_humidity_2m + "%\n" +
+    "Wind: " + w.wind_speed_10m + " km/h\n" +
+    "Weather: " + weatherDescription(w.weather_code) + "\n" +
+    "Rainfall: " + w.precipitation + " mm\n" +
+    "US AQI: " + (a ? a.us_aqi : "Unavailable") +
+    "\n\nInfrastructure indicators are demonstration values."
+  );
+}
+
+
+// SIMULATION
+
+function selectSimulation(type,button){
+
+  selectedSimulation = type;
+
+  document.querySelectorAll(".sim-buttons button")
+    .forEach(b=>b.classList.remove("selected"));
+
+  button.classList.add("selected");
+
+  $("simulationResult").textContent =
+    "Selected scenario: " + type;
 }
 
 function startSimulation(){
 
- if(!selectedSimulation){
-  alert("Select a simulation first.");
-  return;
- }
+  if(!selectedSimulation){
+    alert("Select a simulation first.");
+    return;
+  }
 
- const results = {
+  const scenarios = {
 
- "Heavy Rain":
- "Demo: Evaluate drainage capacity, rainfall exposure and flood preparedness.",
+    "Heavy Rain":
+    "Heavy rainfall scenario activated. Review drainage capacity, flood exposure and emergency preparedness.",
 
- "Heatwave":
- "Demo: Evaluate heat exposure, cooling centres and water demand.",
+    "Heatwave":
+    "Heatwave scenario activated. Review heat exposure, water demand and healthcare readiness.",
 
- "Earthquake":
- "Demo: Evaluate infrastructure resilience and emergency preparedness.",
+    "Earthquake":
+    "Earthquake preparedness scenario activated. Review infrastructure resilience and emergency planning.",
 
- "Cyclone":
- "Demo: Evaluate evacuation planning and emergency response."
+    "Cyclone":
+    "Cyclone preparedness scenario activated. Review weather warnings, evacuation planning and emergency readiness."
 
- };
+  };
 
- document.getElementById("simulationResult").textContent =
- results[selectedSimulation];
+  $("simulationResult").textContent =
+    "SIMULATION: " + selectedSimulation + "\n" +
+    scenarios[selectedSimulation];
 
 }
 
@@ -371,260 +471,288 @@ function startSimulation(){
 
 function getAnswer(question){
 
- const q=question.toLowerCase();
+  const q = question.toLowerCase();
 
- if(q.includes("weather") || q.includes("temperature")){
+  if(q.includes("weather") || q.includes("temperature")){
 
-  if(!currentWeather)
-   return "Weather information is not available yet.";
+    if(!currentWeather) return "Weather data is loading.";
 
-  return currentCity+" currently has "+
-   currentWeather.temperature_2m+"°C temperature, "+
-   currentWeather.relative_humidity_2m+
-   "% humidity and wind speed of "+
-   currentWeather.wind_speed_10m+" km/h.";
- }
+    return currentCity + " currently has " +
+      currentWeather.temperature_2m + "°C temperature, " +
+      currentWeather.relative_humidity_2m + "% humidity and " +
+      currentWeather.wind_speed_10m + " km/h wind speed. " +
+      weatherDescription(currentWeather.weather_code);
+  }
 
- if(q.includes("traffic"))
-  return "Traffic readings are demonstration values. Connect a traffic data provider for live traffic information.";
+  if(q.includes("air") || q.includes("pollution")){
 
- if(q.includes("water"))
-  return "Water network health is currently displayed as a demonstration indicator.";
+    if(!currentAir) return "Air quality information is unavailable.";
 
- if(q.includes("power"))
-  return "Power supply readings are demonstration values until connected to a utility data source.";
+    return currentCity + " US AQI: " +
+      currentAir.us_aqi + ". PM2.5: " +
+      currentAir.pm2_5 + ". PM10: " +
+      currentAir.pm10 + ". " +
+      airLabel(currentAir.us_aqi);
+  }
 
- if(q.includes("air") || q.includes("pollution"))
-  return "Live air-quality measurements require an air-quality data provider.";
+  if(q.includes("traffic")){
 
- if(q.includes("city"))
-  return "Current selected city: "+currentCity+". You can search for another city using the search bar.";
+    return "Traffic flow is currently a demonstration indicator. A traffic provider or city traffic API is required for real-time congestion information.";
+  }
 
- return "Welcome to CITYNEXUS! Ask about weather, temperature, traffic, water, power or city information.";
+  if(q.includes("water")){
 
+    return "The water network indicator is currently a demonstration value. Municipal water sensors are required for actual monitoring.";
+  }
+
+  if(q.includes("power")){
+
+    return "The power supply indicator is currently a demonstration value. Utility provider integration is required for actual power-grid data.";
+  }
+
+  if(q.includes("city")){
+
+    return "Currently selected city: " +
+      currentCity + ", " + currentCountry +
+      ". Search another city to update the dashboard.";
+  }
+
+  return "Welcome to CITYNEXUS. Ask me about " +
+    currentCity + ", weather, air quality, traffic, water or power.";
 }
 
 function askAI(){
 
- const input=document.getElementById("aiInput");
+  const input = $("aiInput");
 
- if(!input.value.trim()) return;
+  if(!input.value.trim()) return;
 
- document.getElementById("aiResponse").textContent =
- getAnswer(input.value);
+  $("aiResponse").textContent =
+    getAnswer(input.value);
 
- input.value="";
-
+  input.value = "";
 }
 
 function quickAsk(topic){
 
- document.getElementById("aiResponse").textContent =
- getAnswer(topic);
-
-}
-
-
-// MAP NAVIGATION
-
-function goToMap(){
-
- document.getElementById("map").scrollIntoView({
-  behavior:"smooth",
-  block:"center"
- });
-
-}
-
-function goToSimulation(){
-
- document.getElementById("simulation").scrollIntoView({
-  behavior:"smooth"
- });
-
-}
-
-function goToAnalytics(){
-
- document.getElementById("analytics").scrollIntoView({
-  behavior:"smooth"
- });
-
-}
-
-function goToAI(){
-
- document.getElementById("assistant").scrollIntoView({
-  behavior:"smooth"
- });
-
-}
-
-
-// REPORT DOWNLOAD
-
-function downloadReport(){
-
- const report = `
-CITYNEXUS SMART CITY REPORT
-===========================
-
-City: ${currentCity}
-
-Temperature: ${
- currentWeather ? currentWeather.temperature_2m+"°C" : "Unavailable"
-}
-
-Humidity: ${
- currentWeather ? currentWeather.relative_humidity_2m+"%" : "Unavailable"
-}
-
-Wind Speed: ${
- currentWeather ? currentWeather.wind_speed_10m+" km/h" : "Unavailable"
-}
-
-Weather: ${
- currentWeather ? weatherDescription(currentWeather.weather_code) : "Unavailable"
-}
-
-Generated: ${new Date().toLocaleString()}
-
-Note:
-Weather data from Open-Meteo.
-Infrastructure indicators are demonstrations.
-`;
-
- const blob=new Blob([report],{
-  type:"text/plain"
- });
-
- const url=URL.createObjectURL(blob);
-
- const link=document.createElement("a");
-
- link.href=url;
- link.download="CITYNEXUS_City_Report.txt";
-
- link.click();
-
- URL.revokeObjectURL(url);
-
-}
-
-
-// OTHER ACTIONS
-
-function showComplaint(){
-
- const issue=prompt("Describe the city problem:");
-
- if(issue){
-
-  alert(
-   "Demo complaint received:\n"+issue+
-   "\n\nConnect a complaint management backend to submit it officially."
-  );
-
- }
-
-}
-
-function showSettings(){
-
- alert("CITYNEXUS Settings\n\nDashboard configuration demonstration.");
-
-}
-
-function contactAuthorities(){
-
- alert(
-  "Connect verified local emergency contact information before deployment."
- );
-
+  $("aiResponse").textContent =
+    getAnswer(topic);
 }
 
 
 // ANALYTICS CHART
 
-function drawChart(){
+function drawAnalytics(data){
 
- const canvas=document.getElementById("analytics");
+  const canvas = $("analytics");
+  const ctx = canvas.getContext("2d");
 
- const ctx=canvas.getContext("2d");
+  const width = canvas.clientWidth * 2;
+  const height = 290;
 
- const width=canvas.width=canvas.clientWidth*2;
- const height=canvas.height=300;
+  canvas.width = width;
+  canvas.height = height;
 
- ctx.clearRect(0,0,width,height);
+  ctx.clearRect(0,0,width,height);
 
- ctx.strokeStyle="#24436d";
- ctx.lineWidth=1;
+  const temps = data.hourly.temperature_2m.slice(0,24);
+  const rain = data.hourly.precipitation_probability.slice(0,24);
 
- for(let i=0;i<5;i++){
+  const minTemp = Math.min(...temps);
+  const maxTemp = Math.max(...temps);
+  const range = Math.max(1,maxTemp-minTemp);
 
-  const y=20+i*65;
+  function plot(values,color,min,max){
 
-  ctx.beginPath();
-  ctx.moveTo(10,y);
-  ctx.lineTo(width-10,y);
-  ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
 
- }
+    values.forEach((value,index)=>{
 
- const datasets=[
-  {color:"#00dfff",values:[55,65,48,75,80,94,98]},
-  {color:"#ffd04c",values:[70,60,75,68,82,80,85]},
-  {color:"#a66cff",values:[30,40,45,60,65,72,88]}
- ];
+      const x = 12 + index * (width-24)/(values.length-1);
+      const y = height-15 -
+        ((value-min)/(Math.max(1,max-min)))*(height-35);
 
- datasets.forEach(data=>{
+      if(index===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
 
-  ctx.beginPath();
-  ctx.strokeStyle=data.color;
-  ctx.lineWidth=5;
+    });
 
-  data.values.forEach((value,i)=>{
+    ctx.stroke();
+  }
 
-   const x=15+i*(width-35)/6;
-   const y=height-value*2.7;
+  ctx.strokeStyle = "#25436d";
+  ctx.lineWidth = 1;
 
-   if(i===0)ctx.moveTo(x,y);
-   else ctx.lineTo(x,y);
+  for(let i=0;i<5;i++){
 
-  });
+    const y = 10 + i*65;
 
-  ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(5,y);
+    ctx.lineTo(width-5,y);
+    ctx.stroke();
+  }
 
- });
+  plot(temps,"#00dfff",minTemp,maxTemp);
+  plot(rain,"#ffd34d",0,100);
 
+  $("chartCaption").textContent =
+    "Cyan: temperature · Yellow: rain probability";
 }
 
-window.addEventListener("resize",drawChart);
+
+// DOWNLOAD REPORT
+
+function downloadReport(){
+
+  const w = currentWeather;
+  const a = currentAir;
+
+  const report = `
+====================================
+       CITYNEXUS CITY REPORT
+====================================
+
+City: ${currentCity}
+Country: ${currentCountry}
+
+WEATHER INFORMATION
+Temperature: ${w ? w.temperature_2m+"°C" : "Unavailable"}
+Humidity: ${w ? w.relative_humidity_2m+"%" : "Unavailable"}
+Wind Speed: ${w ? w.wind_speed_10m+" km/h" : "Unavailable"}
+Rainfall: ${w ? w.precipitation+" mm" : "Unavailable"}
+Weather: ${w ? weatherDescription(w.weather_code) : "Unavailable"}
+
+AIR QUALITY
+US AQI: ${a ? a.us_aqi : "Unavailable"}
+European AQI: ${a ? a.european_aqi : "Unavailable"}
+PM2.5: ${a ? a.pm2_5 : "Unavailable"}
+PM10: ${a ? a.pm10 : "Unavailable"}
+
+INFRASTRUCTURE INDICATORS
+Water: 98% (Demo)
+Power: 97% (Demo)
+Traffic: 94% (Demo)
+Emergency: 96% (Demo)
+
+Generated: ${new Date().toLocaleString()}
+
+Note:
+Weather and air-quality values are API data.
+Infrastructure values are demonstration data.
+====================================
+`;
+
+  const blob = new Blob([report],{
+    type:"text/plain"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "CITYNEXUS_" + currentCity + "_Report.txt";
+
+  link.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 
 
-// INITIAL CITY
+// COMPLAINTS
+
+function complaint(){
+
+  const issue = prompt("Describe the city problem:");
+
+  if(issue && issue.trim()){
+
+    alert(
+      "Demo complaint recorded:\n" +
+      issue +
+      "\n\nConnect a secure backend to submit this officially."
+    );
+  }
+}
+
+
+// SETTINGS
+
+function settings(){
+
+  alert(
+    "CITYNEXUS SETTINGS\n\n" +
+    "Map: Interactive\n" +
+    "Weather: Open-Meteo\n" +
+    "Air Quality: Open-Meteo\n" +
+    "Infrastructure: Demo mode"
+  );
+}
+
+
+// CONTACT AUTHORITIES
+
+function contactAuthorities(){
+
+  alert(
+    "Connect verified local authority contact information before deployment."
+  );
+}
+
+
+// NAVIGATION
+
+function go(id){
+
+  $(id).scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+}
+
+
+// INITIALIZATION
 
 async function initialize(){
 
- currentCoordinates={
-  lat:22.5726,
-  lon:88.3639,
-  country:"India"
- };
+  addCityZones(22.5726,88.3639);
 
- await loadWeather();
+  try{
 
- drawChart();
+    await loadWeather(22.5726,88.3639);
+
+    $("message").textContent =
+      "Live data loaded successfully.";
+
+  }catch(error){
+
+    $("message").textContent =
+      "Unable to load initial weather. Check your internet connection.";
+
+  }
 
 }
 
-initialize().catch(error=>{
- console.error("Initialization error:",error);
-});
+initialize();
 
 
-// REFRESH WEATHER EVERY 15 MINUTES
+// PERIODIC WEATHER REFRESH
 
 setInterval(()=>{
- loadWeather().catch(console.error);
+
+  loadWeather(
+    cityCoordinates.lat,
+    cityCoordinates.lon
+  ).catch(error=>console.error(error));
+
 },15*60*1000);
+
+
+// MAP RESIZE
+
+window.addEventListener("resize",()=>{
+  map.invalidateSize();
+});
