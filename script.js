@@ -1,243 +1,297 @@
-  /* =========================================================
-   CITYNEXUS v2.0
-   Interactive Smart City Dashboard
-========================================================= */
-
 const toast = document.getElementById("toast");
 
-function showToast(message){
+const sidebar = document.getElementById("sidebar");
+
+
+/* =========================
+   TOAST MESSAGE
+========================= */
+
+function showToast(message) {
 
   toast.textContent = message;
-  toast.style.display = "block";
+
+  toast.classList.add("show");
 
   clearTimeout(window.toastTimer);
 
-  window.toastTimer = setTimeout(()=>{
-    toast.style.display = "none";
-  },2500);
+  window.toastTimer = setTimeout(() => {
+
+    toast.classList.remove("show");
+
+  }, 2600);
+
 }
 
 
-/* =========================================================
-   MOBILE SIDEBAR
-========================================================= */
+/* =========================
+   MOBILE MENU
+========================= */
 
-const menuBtn = document.getElementById("menuBtn");
-const sidebar = document.getElementById("sidebar");
-
-if(menuBtn){
-
-  menuBtn.addEventListener("click",()=>{
+document
+  .getElementById("menuBtn")
+  ?.addEventListener("click", () => {
 
     sidebar.classList.toggle("open");
 
   });
 
-}
 
-
-/* =========================================================
+/* =========================
    SIDEBAR NAVIGATION
-========================================================= */
+========================= */
 
-document.querySelectorAll(".nav button").forEach(button=>{
+document
+  .querySelectorAll(".nav button")
+  .forEach((btn) => {
 
-  button.addEventListener("click",()=>{
+    btn.addEventListener("click", () => {
 
-    document.querySelectorAll(".nav button")
-      .forEach(item=>item.classList.remove("active"));
+      document
+        .querySelectorAll(".nav button")
+        .forEach((button) => {
 
-    button.classList.add("active");
+          button.classList.remove("active");
+
+        });
+
+
+      btn.classList.add("active");
+
+
+      showToast(
+        `${btn.textContent.trim()} section selected`
+      );
+
+
+      if (window.innerWidth <= 760) {
+
+        sidebar.classList.remove("open");
+
+      }
+
+    });
+
+  });
+
+
+/* =========================
+   SIMULATION BUTTONS
+========================= */
+
+document
+  .querySelectorAll(".sim-buttons button")
+  .forEach((btn) => {
+
+    btn.addEventListener("click", () => {
+
+      document
+        .querySelectorAll(".sim-buttons button")
+        .forEach((button) => {
+
+          button.classList.remove("selected");
+
+        });
+
+
+      btn.classList.add("selected");
+
+
+      showToast(
+        `${btn.textContent.trim()} scenario selected`
+      );
+
+    });
+
+  });
+
+
+/* =========================
+   START SIMULATION
+========================= */
+
+document
+  .getElementById("simulateBtn")
+  ?.addEventListener("click", () => {
+
+    const btn =
+      document.getElementById("simulateBtn");
+
+    const oldText =
+      btn.textContent;
+
+
+    btn.textContent =
+      "⏳ Running Simulation...";
+
+    btn.disabled = true;
+
+
+    setTimeout(() => {
+
+      btn.textContent =
+        "✓ Simulation Complete";
+
+
+      showToast(
+        "Simulation completed successfully"
+      );
+
+
+      setTimeout(() => {
+
+        btn.textContent =
+          oldText;
+
+        btn.disabled = false;
+
+      }, 1600);
+
+    }, 1200);
+
+  });
+
+
+/* =========================
+   AI ALERT DETAILS
+========================= */
+
+document
+  .getElementById("detailsBtn")
+  ?.addEventListener("click", () => {
 
     showToast(
-      button.textContent.trim() + " selected"
+      "Zone 4: high flood risk — drainage and hospital alerts recommended."
     );
 
-    if(window.innerWidth < 700){
-      sidebar.classList.remove("open");
+  });
+
+
+/* =========================
+   SEARCH
+========================= */
+
+document
+  .getElementById("search")
+  ?.addEventListener("input", (event) => {
+
+    const value =
+      event.target.value.trim();
+
+
+    if (value.length > 2) {
+
+      showToast(
+        `Searching for "${value}"...`
+      );
+
     }
 
   });
 
-});
+
+/* =========================
+   2D / 3D TOGGLE
+========================= */
+
+document
+  .querySelectorAll(".toggle button")
+  .forEach((btn) => {
+
+    btn.addEventListener("click", () => {
+
+      document
+        .querySelectorAll(".toggle button")
+        .forEach((button) => {
+
+          button.classList.remove("active");
+
+        });
 
 
-/* =========================================================
-   SIMULATION
-========================================================= */
+      btn.classList.add("active");
 
-let selectedSimulation = "Heavy Rain";
 
-document.querySelectorAll("[data-sim]").forEach(button=>{
+      showToast(
+        `${btn.textContent} city view selected`
+      );
 
-  button.addEventListener("click",()=>{
-
-    selectedSimulation = button.dataset.sim;
-
-    document.querySelectorAll("[data-sim]").forEach(item=>{
-      item.style.borderColor = "#204862";
     });
-
-    button.style.borderColor = "#16d9ff";
-
-    showToast(
-      selectedSimulation + " simulation selected"
-    );
 
   });
 
-});
+
+/* =========================
+   CITY DATA TABS
+========================= */
+
+document
+  .querySelectorAll(".tabs button")
+  .forEach((btn) => {
+
+    btn.addEventListener("click", () => {
+
+      const group =
+        btn.parentElement;
 
 
-const simulateBtn =
-  document.getElementById("simulateBtn");
+      group
+        .querySelectorAll("button")
+        .forEach((button) => {
 
-simulateBtn.addEventListener("click",()=>{
+          button.classList.remove("active");
 
-  simulateBtn.disabled = true;
-  simulateBtn.textContent = "⏳ Running...";
-
-  setTimeout(()=>{
-
-    simulateBtn.disabled = false;
-    simulateBtn.textContent = "✓ Simulation Complete";
-
-    showToast(
-      selectedSimulation +
-      " simulation completed successfully"
-    );
-
-  },1600);
-
-});
+        });
 
 
-/* =========================================================
-   AI ASSISTANT
-========================================================= */
-
-const askAI =
-  document.getElementById("askAI");
-
-const aiQuestion =
-  document.getElementById("aiQuestion");
-
-const aiAnswer =
-  document.getElementById("aiAnswer");
+      btn.classList.add("active");
 
 
-askAI.addEventListener("click",()=>{
-
-  const question =
-    aiQuestion.value.trim().toLowerCase();
-
-  if(!question){
-
-    aiAnswer.textContent =
-      "Please enter a question.";
-
-    return;
-  }
+      const name =
+        btn.textContent.trim();
 
 
-  if(question.includes("water")){
+      if (
+        [
+          "Kolkata",
+          "Haldia",
+          "Tamluk",
+          "Other Zones"
+        ].includes(name)
+      ) {
 
-    aiAnswer.textContent =
-      "Water network is healthy at 98%. No major leakage detected.";
+        showToast(
+          `${name} live data selected`
+        );
 
-  }
+      }
 
-  else if(question.includes("power")){
+    });
 
-    aiAnswer.textContent =
-      "Power supply is stable at 97%.";
-
-  }
-
-  else if(question.includes("traffic")){
-
-    aiAnswer.textContent =
-      "Traffic flow is currently smooth at 94%.";
-
-  }
-
-  else if(
-    question.includes("flood") ||
-    question.includes("rain")
-  ){
-
-    aiAnswer.textContent =
-      "High flood risk has been detected in Zone 4. Drainage monitoring is recommended.";
-
-  }
-
-  else if(question.includes("air")){
-
-    aiAnswer.textContent =
-      "Air quality is currently Good with AQI around 42.";
-
-  }
-
-  else{
-
-    aiAnswer.textContent =
-      "City systems are operating normally. I can help with water, power, traffic, air quality and emergency alerts.";
-
-  }
-
-});
+  });
 
 
-/* =========================================================
-   CITIZEN COMPLAINT
-========================================================= */
-
-const complaintBtn =
-  document.getElementById("complaintBtn");
-
-complaintBtn.addEventListener("click",()=>{
-
-  const type =
-    document.getElementById("complaintType").value;
-
-  const location =
-    document.getElementById("complaintLocation").value.trim();
-
-
-  if(!location){
-
-    showToast("Please enter the location.");
-
-    return;
-  }
-
-
-  showToast(
-    "✓ " + type +
-    " complaint submitted for " +
-    location
-  );
-
-
-  document.getElementById(
-    "complaintLocation"
-  ).value = "";
-
-});
-
-
-/* =========================================================
+/* =========================
    WEATHER DATA
-========================================================= */
+========================= */
 
-const weatherData = [
+const weather = [
 
-  ["19:00","18.3°C","0%"],
-  ["20:00","17.8°C","0%"],
-  ["21:00","17.1°C","5%"],
-  ["22:00","16.8°C","10%"],
-  ["23:00","16.4°C","10%"],
-  ["00:00","16.1°C","5%"]
+  ["19:00", "18.8°C", "0%"],
+
+  ["20:00", "17.8°C", "0%"],
+
+  ["21:00", "17.1°C", "0%"],
+
+  ["22:00", "16.8°C", "0%"],
+
+  ["23:00", "16.4°C", "0%"],
+
+  ["00:00", "16.1°C", "0%"],
+
+  ["01:00", "15.8°C", "0%"],
+
+  ["02:00", "14.7°C", "0%"]
 
 ];
 
@@ -246,185 +300,39 @@ const weatherRows =
   document.getElementById("weatherRows");
 
 
-weatherData.forEach(row=>{
+if (weatherRows) {
 
-  const tr =
-    document.createElement("tr");
+  weatherRows.innerHTML =
 
-  row.forEach(value=>{
+    weather
+      .map((row) => {
 
-    const td =
-      document.createElement("td");
+        return `
+          <tr>
+            <td>${row[0]}</td>
+            <td>${row[1]}</td>
+            <td>${row[2]}</td>
+          </tr>
+        `;
 
-    td.textContent = value;
+      })
+      .join("");
 
-    tr.appendChild(td);
-
-  });
-
-  weatherRows.appendChild(tr);
-
-});
-
-
-/* =========================================================
-   SEARCH
-========================================================= */
-
-const search =
-  document.getElementById("search");
-
-search.addEventListener("keydown",(event)=>{
-
-  if(event.key !== "Enter") return;
-
-  const value =
-    search.value.trim().toLowerCase();
-
-  if(!value) return;
+}
 
 
-  if(value.includes("water")){
-
-    showToast(
-      "Water Network: 98% • Healthy"
-    );
-
-  }
-
-  else if(value.includes("power")){
-
-    showToast(
-      "Power Grid: 97% • Stable"
-    );
-
-  }
-
-  else if(value.includes("traffic")){
-
-    showToast(
-      "Traffic Flow: 94% • Smooth"
-    );
-
-  }
-
-  else if(value.includes("zone 4")){
-
-    showToast(
-      "Zone 4 • Flood Risk: HIGH"
-    );
-
-  }
-
-  else{
-
-    showToast(
-      "Searching CITYNEXUS for: " + value
-    );
-
-  }
-
-});
-
-
-/* =========================================================
-   AI ALERT
-========================================================= */
-
-document
-  .getElementById("detailsBtn")
-  .addEventListener("click",()=>{
-
-    showToast(
-      "Zone 4: drainage overflow detected. Emergency monitoring activated."
-    );
-
-  });
-
-
-/* =========================================================
-   GREEN REPORT
-========================================================= */
-
-document
-  .getElementById("greenBtn")
-  .addEventListener("click",()=>{
-
-    showToast(
-      "Green report: 12.5 tons CO₂ reduced • 4.2M litres saved."
-    );
-
-  });
-
-
-/* =========================================================
+/* =========================
    QUICK ACTIONS
-========================================================= */
+========================= */
 
 document
-  .getElementById("reportBtn")
-  .addEventListener("click",()=>{
+  .querySelectorAll(".quick button")
+  .forEach((btn) => {
 
-    showToast(
-      "✓ City report generated successfully."
-    );
-
-  });
-
-
-document
-  .getElementById("mapBtn")
-  .addEventListener("click",()=>{
-
-    showToast(
-      "🗺 Full city map mode activated."
-    );
-
-  });
-
-
-document
-  .getElementById("resultBtn")
-  .addEventListener("click",()=>{
-
-    showToast(
-      "📊 Simulation results are ready."
-    );
-
-  });
-
-
-document
-  .getElementById("settingsBtn")
-  .addEventListener("click",()=>{
-
-    showToast(
-      "⚙ Settings panel selected."
-    );
-
-  });
-
-
-/* =========================================================
-   2D / 3D VIEW
-========================================================= */
-
-document
-  .querySelectorAll(".mode button")
-  .forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-      document
-        .querySelectorAll(".mode button")
-        .forEach(item=>{
-          item.classList.remove("active");
-        });
-
-      button.classList.add("active");
+    btn.addEventListener("click", () => {
 
       showToast(
-        button.textContent + " city view selected"
+        btn.textContent.trim()
       );
 
     });
@@ -432,22 +340,42 @@ document
   });
 
 
-/* =========================================================
-   LIVE STATUS EFFECT
-========================================================= */
+/* =========================
+   MAP ZOOM BUTTONS
+========================= */
 
-setInterval(()=>{
+document
+  .querySelectorAll(".zoom button")
+  .forEach((btn) => {
 
-  const live =
-    document.querySelector(".live");
+    btn.addEventListener("click", () => {
 
-  if(live){
+      let action;
 
-    live.style.opacity =
-      live.style.opacity === "0.45"
-        ? "1"
-        : "0.45";
 
-  }
+      if (btn.textContent === "+") {
 
-},1000);
+        action = "zoomed in";
+
+      }
+
+      else if (btn.textContent === "−") {
+
+        action = "zoomed out";
+
+      }
+
+      else {
+
+        action = "centered";
+
+      }
+
+
+      showToast(
+        `Map ${action}`
+      );
+
+    });
+
+  });
