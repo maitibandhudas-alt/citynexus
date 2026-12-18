@@ -1,575 +1,342 @@
 /* =========================================
-   CITY NEXUS
-   Urban Intelligence Simulation Engine
+   CITY NEXUS — INTERACTIVE CITY ENGINE
    ========================================= */
 
 
-/* ---------- CLOCK ---------- */
+/* CLOCK */
 
-function updateClock() {
-
-    const clock = document.getElementById("clock");
+function updateClock(){
 
     const now = new Date();
 
-    const time = now.toLocaleTimeString([], {
-        hour12: false
-    });
+    document.getElementById("clock").textContent =
+        now.toLocaleTimeString([], {
+            hour12:false
+        });
 
-    clock.textContent = time;
 }
 
-setInterval(updateClock, 1000);
-
+setInterval(updateClock,1000);
 updateClock();
 
 
-/* ---------- TOAST ---------- */
+/* CITY SCAN */
 
-let toastTimer;
-
-function showToast(message) {
-
-    const toast = document.getElementById("toast");
-
-    toast.textContent = message;
-
-    toast.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-
-        toast.classList.remove("show");
-
-    }, 3000);
-}
-
-
-/* ---------- MODAL ---------- */
-
-function openModal(id) {
-
-    document.getElementById(id).classList.add("active");
-
-}
-
-
-function closeModal(id) {
-
-    document.getElementById(id).classList.remove("active");
-
-}
-
-
-/* ---------- INCIDENT REGISTRATION ---------- */
-
-function registerIncident() {
-
-    const title =
-        document.getElementById("incidentTitle").value.trim();
-
-    const location =
-        document.getElementById("incidentLocation").value.trim();
-
-    const description =
-        document.getElementById("incidentDescription").value.trim();
-
-
-    if (!title || !location) {
-
-        showToast("⚠ INCIDENT TITLE AND LOCATION REQUIRED");
-
-        return;
-    }
-
-
-    const feed =
-        document.getElementById("alertFeed");
-
-
-    const incident = document.createElement("div");
-
-    incident.className = "alert";
-
-
-    incident.innerHTML = `
-
-        <div class="alert-light red"></div>
-
-        <div>
-
-            <h4>${escapeHTML(title)}</h4>
-
-            <p>
-                ${escapeHTML(location)}
-                · ${escapeHTML(description || "New city incident registered")}
-            </p>
-
-        </div>
-
-        <div class="alert-time">
-            NOW
-        </div>
-
-    `;
-
-
-    feed.prepend(incident);
-
-
-    /* Increase incident counter */
-
-    const counter =
-        document.getElementById("incidentCount");
-
-
-    let count =
-        parseInt(counter.textContent);
-
-
-    count++;
-
-
-    counter.textContent =
-        String(count).padStart(2, "0");
-
-
-    /* Close modal */
-
-    closeModal("incidentModal");
-
-
-    /* Clear inputs */
-
-    document.getElementById("incidentTitle").value = "";
-
-    document.getElementById("incidentLocation").value = "";
-
-    document.getElementById("incidentDescription").value = "";
-
-
-    showToast("✓ INCIDENT REGISTERED INTO CITY NEXUS");
-
-}
-
-
-/* ---------- SAFE HTML ---------- */
-
-function escapeHTML(text) {
-
-    const div = document.createElement("div");
-
-    div.textContent = text;
-
-    return div.innerHTML;
-}
-
-
-/* ---------- FIELD UNIT DISPATCH ---------- */
-
-function dispatchUnit() {
-
-    showToast("◈ NEXUS FIELD UNIT DISPATCH REQUEST SENT");
-
-
-    setTimeout(() => {
-
-        showToast("✓ FIELD UNIT R-21 ACKNOWLEDGED");
-
-    }, 1800);
-
-
-    setTimeout(() => {
-
-        showToast("⌁ UNIT R-21 EN ROUTE TO INCIDENT");
-
-    }, 3600);
-
-}
-
-
-/* ---------- CITY SCAN ---------- */
-
-function runCityScan() {
-
-    showToast("⌁ STARTING FULL CITY SENSOR SCAN");
-
-
-    const bars = [
-        "networkBar",
-        "coverageBar",
-        "infraBar",
-        "responseBar"
-    ];
-
-
-    bars.forEach(id => {
-
-        const bar =
-            document.getElementById(id);
-
-        bar.style.width = "20%";
-
-
-        setTimeout(() => {
-
-            const value =
-                Math.floor(85 + Math.random() * 14);
-
-
-            bar.style.width =
-                value + "%";
-
-        }, 900);
-
-    });
-
-
-    setTimeout(() => {
-
-        showToast("✓ CITY SCAN COMPLETE — NO CRITICAL FAILURE");
-
-    }, 2200);
-
-}
-
-
-/* ---------- LIVE TELEMETRY ---------- */
-
-function randomValue(min, max) {
-
-    return Math.floor(
-        Math.random() * (max - min + 1)
-    ) + min;
-
-}
-
-
-function updateTelemetry() {
-
-
-    const network =
-        randomValue(95, 99);
-
-    const coverage =
-        randomValue(88, 96);
-
-    const infrastructure =
-        randomValue(82, 93);
-
-    const response =
-        randomValue(90, 97);
-
-
-    document.getElementById("networkValue")
-        .textContent = network + "%";
-
-
-    document.getElementById("coverageValue")
-        .textContent = coverage + "%";
-
-
-    document.getElementById("infraValue")
-        .textContent = infrastructure + "%";
-
-
-    document.getElementById("responseValue")
-        .textContent = response + "%";
-
-
-    document.getElementById("networkBar")
-        .style.width = network + "%";
-
-
-    document.getElementById("coverageBar")
-        .style.width = coverage + "%";
-
-
-    document.getElementById("infraBar")
-        .style.width = infrastructure + "%";
-
-
-    document.getElementById("responseBar")
-        .style.width = response + "%";
-
-
-    /* City health */
+function scanCity(){
 
     const health =
-        Math.floor(
-            (network +
-            coverage +
-            infrastructure +
-            response) / 4
-        );
+        document.getElementById("health");
 
+    const ready =
+        document.getElementById("ready");
 
-    document.getElementById("cityHealth")
-        .textContent = health + "%";
+    let value = 82;
 
-}
+    health.textContent = value + "%";
+    ready.textContent = value + "%";
 
+    const scan = setInterval(()=>{
 
-setInterval(updateTelemetry, 4500);
+        value += Math.floor(Math.random()*4)+1;
 
+        if(value >= 97){
 
-/* ---------- SENSOR COUNT ---------- */
+            value = 97;
 
-function updateSensorCount() {
+            clearInterval(scan);
 
-    const sensorElement =
-        document.getElementById("sensorCount");
+        }
 
+        health.textContent =
+            value + "%";
 
-    let sensors =
-        parseInt(
-            sensorElement.textContent.replace(",", "")
-        );
+        ready.textContent =
+            value + "%";
 
+    },180);
 
-    sensors += randomValue(-5, 12);
+    notify("◉ NEXUS SCAN STARTED");
 
-
-    sensorElement.textContent =
-        sensors.toLocaleString();
-
-}
-
-
-setInterval(updateSensorCount, 5000);
-
-
-/* ---------- RESPONSE TIME ---------- */
-
-function updateResponseTime() {
-
-    const element =
-        document.getElementById("responseTime");
-
-
-    const minutes =
-        randomValue(3, 5);
-
-
-    const seconds =
-        randomValue(0, 59);
-
-
-    element.textContent =
-        String(minutes).padStart(2, "0") +
-        ":" +
-        String(seconds).padStart(2, "0");
+    setTimeout(()=>{
+        notify("✓ CITY SCAN COMPLETE");
+    },3000);
 
 }
 
 
-setInterval(updateResponseTime, 7000);
+/* ROBOT DEPLOYMENT */
+
+function deployRobot(){
+
+    notify("🤖 SEARCHING AVAILABLE FIELD UNIT...");
+
+    setTimeout(()=>{
+
+        notify("✓ NEXUS-R21 DEPLOYED");
+
+    },1300);
+
+    setTimeout(()=>{
+
+        notify("◈ ROBOT REACHED INCIDENT ZONE");
+
+    },3000);
+
+}
 
 
-/* ---------- NAVIGATION ---------- */
+/* INCIDENT MODAL */
 
-const navItems =
-    document.querySelectorAll(".nav-item");
+function openIncident(){
 
+    document
+        .getElementById("modal")
+        .classList.add("show");
 
-navItems.forEach(item => {
-
-    item.addEventListener("click", () => {
-
-        navItems.forEach(nav => {
-
-            nav.classList.remove("active");
-
-        });
+}
 
 
-        item.classList.add("active");
+function closeIncident(){
+
+    document
+        .getElementById("modal")
+        .classList.remove("show");
+
+}
 
 
-        showToast(
-            "CITY NEXUS MODULE: " +
-            item.textContent.trim()
-        );
+function submitIncident(){
+
+    const title =
+        document.getElementById("title").value.trim();
+
+    const location =
+        document.getElementById("location").value.trim();
+
+
+    if(!title || !location){
+
+        notify("⚠ ENTER INCIDENT TITLE & LOCATION");
+
+        return;
+
+    }
+
+
+    const incidents =
+        document.getElementById("incidents");
+
+
+    let number =
+        parseInt(incidents.textContent);
+
+
+    number++;
+
+
+    incidents.textContent =
+        String(number).padStart(2,"0");
+
+
+    closeIncident();
+
+
+    document.getElementById("title").value="";
+    document.getElementById("location").value="";
+    document.getElementById("description").value="";
+
+
+    notify("✓ INCIDENT ADDED TO NEXUS GRID");
+
+}
+
+
+/* NOTIFICATION */
+
+let notifyTimer;
+
+function notify(message){
+
+    let box =
+        document.getElementById("notification");
+
+    if(!box){
+
+        box =
+            document.createElement("div");
+
+        box.id="notification";
+
+        box.style.position="fixed";
+        box.style.bottom="22px";
+        box.style.right="22px";
+        box.style.zIndex="5000";
+        box.style.padding="13px 17px";
+        box.style.border="1px solid rgba(67,231,255,.35)";
+        box.style.borderRadius="10px";
+        box.style.background="rgba(3,13,25,.95)";
+        box.style.color="#43e7ff";
+        box.style.fontSize="10px";
+        box.style.boxShadow="0 0 30px rgba(67,231,255,.15)";
+        box.style.transform="translateY(80px)";
+        box.style.opacity="0";
+        box.style.transition=".35s";
+
+        document.body.appendChild(box);
+
+    }
+
+
+    box.textContent=message;
+
+    requestAnimationFrame(()=>{
+
+        box.style.transform="translateY(0)";
+        box.style.opacity="1";
 
     });
 
-});
+
+    clearTimeout(notifyTimer);
 
 
-/* ---------- MAP NODE INTERACTION ---------- */
+    notifyTimer=setTimeout(()=>{
 
-const nodes =
-    document.querySelectorAll(".map-node");
+        box.style.transform="translateY(80px)";
+        box.style.opacity="0";
+
+    },2800);
+
+}
 
 
-nodes.forEach(node => {
+/* SENSOR STREAM */
 
-    node.addEventListener("click", () => {
+setInterval(()=>{
+
+    const sensor =
+        document.getElementById("sensor");
+
+    let value =
+        parseInt(
+            sensor.textContent.replace(",","")
+        );
+
+
+    value += Math.floor(Math.random()*17)-4;
+
+
+    sensor.textContent =
+        value.toLocaleString();
+
+
+},3500);
+
+
+/* CITY HEALTH */
+
+setInterval(()=>{
+
+    const health =
+        document.getElementById("health");
+
+    const ready =
+        document.getElementById("ready");
+
+
+    const value =
+        Math.floor(
+            91 + Math.random()*7
+        );
+
+
+    health.textContent =
+        value + "%";
+
+    ready.textContent =
+        value + "%";
+
+
+},5000);
+
+
+/* DISASTER CARD INTERACTION */
+
+document
+.querySelectorAll(".disaster")
+.forEach(card=>{
+
+    card.addEventListener("click",()=>{
 
         const title =
-            node.getAttribute("title") ||
-            "City sensor node";
+            card.querySelector("b").textContent;
 
-
-        showToast("◉ NODE: " + title);
+        notify(
+            "◉ NEXUS INTELLIGENCE: " +
+            title
+        );
 
     });
 
 });
 
 
-/* ---------- AUTOMATIC INCIDENT FEED ---------- */
+/* CITY MARKERS */
 
-const automaticAlerts = [
+document
+.querySelectorAll(".marker")
+.forEach(marker=>{
 
-    {
-        title: "Smart lighting anomaly",
-        text: "Sector 03 reports abnormal energy consumption.",
-        type: "yellow"
-    },
+    marker.addEventListener("click",()=>{
 
-    {
-        title: "Road surface sensor activated",
-        text: "Infrastructure monitoring node detected vibration.",
-        type: "red"
-    },
+        const label =
+            marker.querySelector("span");
 
-    {
-        title: "Water network telemetry updated",
-        text: "Flow analysis completed successfully.",
-        type: ""
-    },
-
-    {
-        title: "Air quality monitoring synchronized",
-        text: "Environmental sensor network operating normally.",
-        type: ""
-    }
-
-];
-
-
-function addAutomaticAlert() {
-
-    const feed =
-        document.getElementById("alertFeed");
-
-
-    const data =
-        automaticAlerts[
-            Math.floor(
-                Math.random() *
-                automaticAlerts.length
-            )
-        ];
-
-
-    const alert =
-        document.createElement("div");
-
-
-    alert.className = "alert";
-
-
-    alert.innerHTML = `
-
-        <div class="alert-light ${data.type}"></div>
-
-        <div>
-
-            <h4>${data.title}</h4>
-
-            <p>${data.text}</p>
-
-        </div>
-
-        <div class="alert-time">
-            NOW
-        </div>
-
-    `;
-
-
-    feed.prepend(alert);
-
-
-    /* Keep feed manageable */
-
-    while (feed.children.length > 7) {
-
-        feed.removeChild(
-            feed.lastElementChild
+        notify(
+            "⚠ " +
+            label.textContent +
+            " DETECTED"
         );
 
-    }
+    });
 
-}
-
-
-setInterval(addAutomaticAlert, 12000);
+});
 
 
-/* ---------- KEYBOARD ESCAPE ---------- */
+/* CLOSE MODAL WHEN CLICKING OUTSIDE */
 
-document.addEventListener("keydown", event => {
+document
+.getElementById("modal")
+.addEventListener("click",function(event){
 
-    if (event.key === "Escape") {
+    if(event.target === this){
 
-        document
-            .querySelectorAll(".modal.active")
-            .forEach(modal => {
-
-                modal.classList.remove("active");
-
-            });
+        closeIncident();
 
     }
 
 });
 
 
-/* ---------- INITIAL SYSTEM MESSAGE ---------- */
+/* ESCAPE KEY */
 
-setTimeout(() => {
+document.addEventListener("keydown",event=>{
 
-    showToast("CITY NEXUS // SYSTEM READY");
+    if(event.key==="Escape"){
 
-}, 1000);
+        closeIncident();
 
+    }
 
-/* ---------- RANDOM UNIT STATUS ---------- */
-
-setInterval(() => {
-
-    const states = [
-        "ACTIVE",
-        "PATROLLING",
-        "ONLINE",
-        "RETURNING"
-    ];
+});
 
 
-    const units =
-        document.querySelectorAll(".unit-state");
+/* INITIAL SYSTEM MESSAGE */
 
+setTimeout(()=>{
 
-    if (!units.length) return;
+    notify(
+        "CITY NEXUS // ALL SYSTEMS ONLINE"
+    );
 
-
-    const randomUnit =
-        units[
-            Math.floor(
-                Math.random() * units.length
-            )
-        ];
-
-
-    randomUnit.textContent =
-        states[
-            Math.floor(
-                Math.random() * states.length
-            )
-        ];
-
-}, 8000);
+},1000);
