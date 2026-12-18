@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITYNEXUS — Smart City Dashboard</title>
+  <meta name="description" content="CITYNEXUS smart city management dashboard." />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#030816;--panel:#07142b;--panel2:#0a1b36;--line:#173a67;
+      --text:#eaf4ff;--muted:#8da4c4;--cyan:#19d9ff;--blue:#368cff;
+      --green:#32e6a2;--yellow:#ffd34e;--purple:#a875ff;--red:#ff5368;
+    }
+    body{
+      min-height:100vh;background:
+      radial-gradient(circle at 75% 8%,rgba(38,91,180,.20),transparent 28%),
+      radial-gradient(circle at 10% 90%,rgba(20,210,255,.10),transparent 25%),var(--bg);
+      color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+    }
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+    .sidebar{
+      position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid rgba(67,126,196,.25);
+      background:linear-gradient(180deg,#06142c,#030a19);display:flex;flex-direction:column;z-index:10;
+    }
+    .brand{text-align:center;margin-bottom:24px}
+    .brand-icon{font-size:34px;filter:drop-shadow(0 0 12px #1bdcff)}
+    .brand h1{font-size:25px;letter-spacing:-1px}
+    .brand h1 span{color:var(--cyan)}
+    .brand p{font-size:10px;color:var(--muted);margin-top:2px}
+    .nav{display:grid;gap:7px}
+    .nav button{
+      border:1px solid transparent;background:transparent;color:#a9bdd9;text-align:left;
+      padding:11px 12px;border-radius:11px;display:flex;gap:11px;align-items:center;transition:.2s
+    }
+    .nav button:hover,.nav button.active{
+      color:#fff;background:linear-gradient(90deg,rgba(34,128,255,.24),rgba(36,214,255,.06));
+      border-color:rgba(46,168,255,.28);box-shadow:0 0 18px rgba(25,150,255,.12)
+    }
+    .sidebar-note{margin-top:auto;padding:14px;border-radius:16px;border:1px solid #16436c;background:linear-gradient(145deg,#09244a,#061328)}
+    .sidebar-note .orb{height:70px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle,#2aaeff55,#07152d 68%);margin-bottom:9px}
+    .sidebar-note p{font-size:11px;color:#9bb0cb;text-align:center;line-height:1.5}
+    .main{padding:18px;max-width:1800px;width:100%;margin:auto}
+    .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+    .search{flex:1;position:relative}
+    .search input{
+      width:100%;background:#07162e;border:1px solid #1c4b80;border-radius:14px;color:#fff;padding:13px 18px 13px 42px;outline:none;
+      box-shadow:inset 0 0 20px rgba(18,109,199,.08)
+    }
+    .search input:focus{border-color:#27c9ff;box-shadow:0 0 18px rgba(25,205,255,.12)}
+    .search span{position:absolute;left:16px;top:11px;font-size:19px;color:#76a7d7}
+    .top-meta{display:flex;align-items:center;gap:14px;color:#9db3cf;font-size:12px;white-space:nowrap}
+    .live{color:#63f4b5}.live:before{content:"";display:inline-block;width:8px;height:8px;background:#35ef9b;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #35ef9b}
+    .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5d70ff,#c45cff)}
+    .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+    .metric,.panel,.map-card,.alert{
+      background:linear-gradient(145deg,rgba(10,28,58,.96),rgba(5,16,35,.98));
+      border:1px solid rgba(55,113,177,.42);border-radius:15px;box-shadow:0 10px 35px rgba(0,0,0,.18)
+    }
+    .metric{padding:14px;position:relative;overflow:hidden}
+    .metric:after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:35px;border-radius:50%;opacity:.4}
+    .metric.water:after{box-shadow:0 -8px 20px #1bdcff}.metric.power:after{box-shadow:0 -8px 20px #ffd43e}.metric.traffic:after{box-shadow:0 -8px 20px #32e6a2}.metric.air:after{box-shadow:0 -8px 20px #a875ff}.metric.emergency:after{box-shadow:0 -8px 20px #ff5368}
+    .metric .label{color:#a5b9d2;font-size:12px}.metric .value{font-size:24px;font-weight:800;margin-top:5px}.metric .sub{font-size:10px;color:#7189a8;margin-top:2px}
+    .water .value{color:var(--cyan)}.power .value{color:var(--yellow)}.traffic .value{color:var(--green)}.air .value{color:#c39cff}.emergency .value{color:#ff7384}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:10px;margin-bottom:10px}
+    .map-card{overflow:hidden;position:relative;min-height:390px}
+    .map-head{position:absolute;z-index:2;top:14px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center}
+    .map-title{font-weight:700}.map-title span{color:var(--cyan);margin-right:7px}
+    .toggle{display:flex;background:#06152c;border:1px solid #24527e;border-radius:9px;overflow:hidden}
+    .toggle button{border:0;background:transparent;color:#8ca8c9;padding:6px 11px}.toggle button.active{background:#1d66b7;color:#fff}
+    .map{
+      min-height:390px;height:100%;position:relative;overflow:hidden;
+      background:
+      linear-gradient(25deg,transparent 44%,rgba(55,174,255,.35) 45%,transparent 46%),
+      linear-gradient(155deg,transparent 50%,rgba(42,123,255,.25) 51%,transparent 52%),
+      radial-gradient(circle at 67% 37%,rgba(50,154,255,.45),transparent 3%),
+      linear-gradient(180deg,rgba(12,49,86,.35),rgba(2,13,29,.78));
+    }
+    .map:before{content:"";position:absolute;inset:0;background:
+      linear-gradient(90deg,transparent 10%,rgba(66,139,210,.16) 10.5%,transparent 11%),
+      linear-gradient(0deg,transparent 18%,rgba(66,139,210,.12) 18.5%,transparent 19%);
+      background-size:110px 80px;transform:skewY(-8deg);opacity:.8}
+    .city-lights{position:absolute;inset:24% 10% 8%;background:
+      radial-gradient(circle at 18% 70%,#20dfff 0 2px,transparent 3px),
+      radial-gradient(circle at 35% 55%,#8d6cff 0 2px,transparent 3px),
+      radial-gradient(circle at 62% 45%,#43f0ae 0 2px,transparent 3px),
+      radial-gradient(circle at 78% 65%,#ffd84c 0 2px,transparent 3px);
+      background-size:80px 55px;opacity:.65}
+    .building{position:absolute;bottom:38px;width:20px;background:linear-gradient(180deg,#174a82,#061a38);border:1px solid #1e6ba3;box-shadow:0 0 12px rgba(30,150,255,.18)}
+    .b1{left:19%;height:90px}.b2{left:28%;height:140px}.b3{left:39%;height:210px}.b4{left:51%;height:115px}.b5{left:64%;height:165px}.b6{left:77%;height:100px}
+    .marker{position:absolute;padding:7px 10px;border-radius:9px;background:rgba(5,18,38,.9);border:1px solid #28699c;font-size:11px;backdrop-filter:blur(6px);box-shadow:0 0 18px rgba(0,190,255,.14)}
+    .m-water{left:27%;top:35%;color:#5de7ff}.m-air{left:58%;top:25%;color:#65efb5}.m-traffic{left:15%;top:63%;color:#d092ff}.m-power{left:54%;top:67%;color:#ffd84c}.m-flood{right:14%;top:44%;color:#ff7180;border-color:#a93a4a}
+    .zoom{position:absolute;bottom:18px;left:15px;display:grid;gap:5px}.zoom button{width:32px;height:32px;background:#071a35cc;color:#fff;border:1px solid #2a5a83;border-radius:8px}
+    .alert{padding:16px;border-color:#7c3045;background:linear-gradient(150deg,#2b0b20,#08152c)}
+    .alert h3{color:#ff687b;font-size:14px;margin-bottom:12px}.alert .big{font-size:18px;font-weight:800;margin-bottom:10px}.risk{display:inline-block;background:#8e1f35;color:#ffd9df;border-radius:20px;padding:4px 9px;font-size:10px;margin-bottom:13px}
+    .alert p{font-size:11px;color:#a9bad0;line-height:1.6}.alert ul{list-style:none;margin-top:12px;display:grid;gap:7px;font-size:10px;color:#cbd7e7}.alert li:before{content:"✓";color:#5bf0ad;margin-right:6px}
+    .alert button,.primary{width:100%;border:0;border-radius:9px;padding:10px;color:#fff;background:linear-gradient(90deg,#ef3e59,#ff5c76);box-shadow:0 0 18px rgba(255,70,100,.18);margin:9px 0 3px}
+    .row3{display:grid;grid-template-columns:1.1fr 1fr 1fr .8fr;gap:10px;margin-bottom:10px}
+    .panel{padding:13px}.panel-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:10px}.muted{color:#7690b1;font-weight:400;font-size:10px}
+    .chart{height:105px;position:relative;border-bottom:1px solid #173454;background:repeating-linear-gradient(0deg,transparent 0 25px,rgba(78,126,171,.1) 26px 27px)}
+    .chart svg{width:100%;height:100%}.legend{font-size:9px;color:#9eb2cd;display:flex;gap:12px;margin-top:6px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+    .sim-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.sim-buttons button{padding:10px 4px;border:1px solid #204d7d;background:#081c38;color:#b4c8df;border-radius:9px;font-size:10px}.sim-buttons button:hover,.sim-buttons button.selected{border-color:#3cdcff;color:#fff;background:#0d315d}
+    .primary{background:linear-gradient(90deg,#1bbfff,#a94cff);margin-top:10px;font-weight:700}
+    .bars{display:grid;gap:8px}.barline{font-size:10px;color:#a9bad0}.barline span{display:flex;justify-content:space-between;margin-bottom:4px}.track{height:6px;background:#102a48;border-radius:8px;overflow:hidden}.fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#27c8ff,#3ae9b0)}
+    .green-card{background:linear-gradient(145deg,#062b2b,#071a2c);border-color:#1c665c}.green-value{font-size:18px;font-weight:800;color:#57edb3;margin:5px 0}.green-card p{font-size:10px;color:#9bb6c7;line-height:1.5}
+    .lower{display:grid;grid-template-columns:1.4fr .9fr .65fr;gap:10px}
+    .tabs{display:flex;gap:7px;overflow:auto;margin-bottom:9px}.tabs button{white-space:nowrap;border:1px solid #214b79;background:#081a34;color:#91a9c7;border-radius:8px;padding:7px 11px;font-size:10px}.tabs button.active{background:#1452a1;color:#fff;border-color:#267bd0}
+    table{width:100%;border-collapse:collapse;font-size:10px;color:#aebfd5}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid rgba(55,105,153,.18)}th{color:#718bad;font-weight:500}
+    .assistant{min-height:225px}.bot{display:flex;gap:10px;align-items:center;margin-bottom:12px}.bot-icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle,#25bfff55,#0b2342);border:1px solid #2b78a7}.bubble{flex:1;background:#0b2448;border:1px solid #25578b;border-radius:13px;padding:10px;font-size:10px;color:#d9e6f5}
+    .quick{display:grid;gap:8px}.quick button{border:1px solid #2a5381;background:#091d39;color:#b9cde5;padding:10px;border-radius:9px;text-align:left;font-size:10px}.quick button:hover{border-color:#31cfff;color:#fff;transform:translateX(2px)}
+    .toast{position:fixed;right:18px;bottom:18px;background:#0a2443;border:1px solid #2d78a7;padding:12px 15px;border-radius:10px;box-shadow:0 10px 30px #0008;transform:translateY(90px);opacity:0;transition:.25s;z-index:50;font-size:12px}.toast.show{transform:none;opacity:1}
+    footer{text-align:center;color:#607997;font-size:10px;padding:16px 0 4px}
+    @media(max-width:1100px){.metrics{grid-template-columns:repeat(3,1fr)}.row3{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr 1fr}.green-card{grid-column:span 2}}
+    @media(max-width:760px){
+      .app{display:block}.sidebar{position:fixed;left:-240px;transition:.25s;width:220px;box-shadow:10px 0 30px #0008}.sidebar.open{left:0}.main{padding:10px}.mobile-menu{display:grid}
+      .topbar{gap:8px}.top-meta{font-size:10px}.top-meta .date{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.hero-grid{grid-template-columns:1fr}.map-card,.map{min-height:330px}.row3,.lower{grid-template-columns:1fr}.green-card{grid-column:auto}.metric .value{font-size:21px}
+    }
+    @media(min-width:761px){.mobile-menu{display:none}}
+    .mobile-menu{width:38px;height:38px;border:1px solid #28577f;background:#07182f;color:#fff;border-radius:10px;place-items:center}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-icon">🏙️</div><h1>CITY<span>NEXUS</span></h1><p>Smart City. Smarter Tomorrow.</p></div>
+    <nav class="nav">
+      <button class="active">⌂ <span>Dashboard</span></button>
+      <button>▶ <span>Simulation</span></button>
+      <button>▥ <span>Analytics</span></button>
+      <button>✦ <span>AI Assistant</span></button>
+      <button>⇩ <span>Reports</span></button>
+      <button>▣ <span>Results</span></button>
+      <button>⌗ <span>Zones</span></button>
+      <button>⚙ <span>Settings</span></button>
+    </nav>
+    <div class="sidebar-note"><div class="orb">🌃</div><p>Building a<br><b>Smarter, Safer & Greener</b><br>Tomorrow</p></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="mobile-menu" id="menuBtn">☰</button>
+      <div class="search"><span>⌕</span><input id="search" placeholder="Search zones, infrastructure..." /></div>
+      <div class="top-meta"><span class="live">Live</span><span class="date">Mon, Dec 18 2026 | 19:46</span><span class="avatar">SM</span><span class="date">Sayandeep Maiti⌄</span></div>
+    </div>
+
+    <section class="metrics">
+      <div class="metric water"><div class="label">💧 Water Network Health</div><div class="value">98%</div><div class="sub">+1.5% today</div></div>
+      <div class="metric power"><div class="label">⚡ Power Supply</div><div class="value">97%</div><div class="sub">+0.5% today</div></div>
+      <div class="metric traffic"><div class="label">🚗 Traffic Flow</div><div class="value">94%</div><div class="sub">+2% today</div></div>
+      <div class="metric air"><div class="label">≋ Air Quality</div><div class="value">Good</div><div class="sub">AQI: 42</div></div>
+      <div class="metric emergency"><div class="label">🛡 Emergency Ready</div><div class="value">96%</div><div class="sub">+1% today</div></div>
+    </section>
+
+    <section class="hero-grid">
+      <div class="map-card">
+        <div class="map-head"><div class="map-title"><span>●</span>Live City Overview</div><div class="toggle"><button>2D</button><button class="active">3D</button></div></div>
+        <div class="map">
+          <div class="city-lights"></div><div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="building b4"></div><div class="building b5"></div><div class="building b6"></div>
+          <div class="marker m-water">💧 Water<br><b>Healthy</b></div>
+          <div class="marker m-air">🌿 Air Quality<br><b>Good</b></div>
+          <div class="marker m-traffic">🚇 Traffic<br><b>Smooth</b></div>
+          <div class="marker m-power">⚡ Power<br><b>Stable</b></div>
+          <div class="marker m-flood">⚠ Flood Risk<br><b>Moderate</b></div>
+          <div class="zoom"><button>+</button><button>−</button><button>◎</button></div>
+        </div>
+      </div>
+      <div class="alert">
+        <h3>⚠ AI ALERT</h3><div class="big">Flood Risk Detected in Zone 4</div><span class="risk">HIGH RISK</span>
+        <p><b>Cause:</b> Heavy rainfall<br><b>Affected Area:</b> Zone 4<br><b>Est. Impact:</b> ~12,000 people</p>
+        <button id="detailsBtn">View Details →</button>
+        <p><b>Recommended Actions:</b></p>
+        <ul><li>Open drainage gates</li><li>Monitor water levels</li><li>Alert nearby hospitals</li></ul>
+      </div>
+    </section>
+
+    <section class="row3">
+      <div class="panel"><div class="panel-title">▥ City Analytics <span class="muted">Last 24h⌄</span></div>
+        <div class="chart"><svg viewBox="0 0 500 130" preserveAspectRatio="none"><polyline points="0,92 55,75 110,84 170,55 225,66 280,38 340,51 405,22 500,34" fill="none" stroke="#21d7ff" stroke-width="3"/><polyline points="0,56 60,69 120,48 180,77 240,62 300,70 360,47 430,57 500,28" fill="none" stroke="#ffd34e" stroke-width="3"/><polyline points="0,105 60,96 125,103 190,82 250,94 320,75 390,86 450,62 500,70" fill="none" stroke="#a875ff" stroke-width="3"/></svg></div>
+        <div class="legend"><span><i class="dot" style="background:#21d7ff"></i>Water</span><span><i class="dot" style="background:#ffd34e"></i>Power</span><span><i class="dot" style="background:#a875ff"></i>Traffic</span></div>
+      </div>
+      <div class="panel"><div class="panel-title">◈ Run Simulation</div><div class="sim-buttons">
+        <button>🌧 Heavy Rain</button><button>🌡 Heatwave</button><button>〰 Earthquake</button><button>☣ Cyber Attack</button>
+      </div><button class="primary" id="simulateBtn">▶ Start Simulation</button></div>
+      <div class="panel"><div class="panel-title">⌁ Infrastructure Status</div><div class="bars">
+        <div class="barline"><span>Water Supply <b>98%</b></span><div class="track"><div class="fill" style="width:98%"></div></div></div>
+        <div class="barline"><span>Power Grid <b>97%</b></span><div class="track"><div class="fill" style="width:97%"></div></div></div>
+        <div class="barline"><span>Road Network <b>94%</b></span><div class="track"><div class="fill" style="width:94%"></div></div></div>
+        <div class="barline"><span>Healthcare <b>96%</b></span><div class="track"><div class="fill" style="width:96%"></div></div></div>
+        <div class="barline"><span>Public Transport <b>93%</b></span><div class="track"><div class="fill" style="width:93%"></div></div></div>
+      </div></div>
+      <div class="panel green-card"><div class="panel-title">🌱 Green Impact</div><div class="green-value">12.5 tons ↓</div><p>CO₂ reduced<br>4,121 trees planted<br>Water saved: 4.2M litres</p></div>
+    </section>
+
+    <section class="lower">
+      <div class="panel"><div class="panel-title">🌐 Live City Data <span class="muted">Real-time</span></div>
+        <div class="tabs"><button class="active">Kolkata</button><button>Haldia</button><button>Tamluk</button><button>Other Zones</button></div>
+        <table><thead><tr><th>Time</th><th>Temp</th><th>Rain Chance</th></tr></thead><tbody id="weatherRows"></tbody></table>
+        <div class="muted" style="margin-top:8px">ⓘ Source: Open-Meteo | Updated in real-time</div>
+      </div>
+      <div class="panel assistant"><div class="panel-title">🤖 AI Assistant <span class="muted">Demo</span></div>
+        <div class="bot"><div class="bot-icon">🤖</div><div class="bubble">Hello! How can I help you today?</div></div>
+        <div class="tabs"><button>Check traffic</button><button>Water status</button><button>Report issue</button><button>City tips</button></div>
+      </div>
+      <div class="panel"><div class="panel-title">⚡ Quick Actions</div><div class="quick">
+        <button>⬇ Download City Report</button><button>❗ Report a Problem</button><button>📍 View Map</button><button>☎ Contact Authorities</button>
+      </div></div>
+    </section>
+    <footer>CITYNEXUS v2.0 &nbsp;|&nbsp; Smarter City, Better Life</footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
