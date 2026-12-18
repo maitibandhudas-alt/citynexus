@@ -2,176 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CityNexus | AI Smart City Command Center</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050a1c;--bg2:#0a1330;--card:rgba(12,22,52,.78);--line:rgba(80,140,255,.22);--tx:#e8efff;--mut:#8fa3cf;--c1:#22d3ee;--c2:#8b5cf6;--ok:#22e58b;--warn:#ffc83d;--bad:#ff4d6d}
-body.light{--bg:#eef3ff;--bg2:#dde7ff;--card:rgba(255,255,255,.9);--line:rgba(60,90,180,.25);--tx:#0e1a3a;--mut:#4a5b86}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#1b2a6b55,transparent),var(--bg);color:var(--tx);min-height:100vh;padding-bottom:78px}
-h1,h2,h3,.big{font-family:Rajdhani,Inter,sans-serif}
-header{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:10px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.logo{font-size:26px;font-weight:700;letter-spacing:1px}.logo b{color:var(--c1);text-shadow:0 0 14px var(--c1)}
-.tag{font-size:12px;color:var(--mut)}
-.search{flex:1;min-width:180px;display:flex;gap:6px}
-input,select,button{font:inherit;color:var(--tx)}
-input,select{background:rgba(120,150,255,.08);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
-input:focus,select:focus,button:focus-visible{border-color:var(--c1);box-shadow:0 0 0 3px #22d3ee33}
-button{cursor:pointer;border:1px solid var(--line);background:rgba(120,150,255,.12);border-radius:10px;padding:10px 14px;transition:.2s}
-button:hover{background:rgba(34,211,238,.18)}
-.pri{background:linear-gradient(90deg,#2563eb,#8b5cf6);border:0;font-weight:600;box-shadow:0 6px 20px #4f46e555}
-.live{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:p 1.6s infinite}
-@keyframes p{50%{opacity:.3}}
-main{max-width:1280px;margin:auto;padding:16px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;backdrop-filter:blur(8px);box-shadow:0 10px 30px #0004}
-.card h3{font-size:18px;margin-bottom:10px;letter-spacing:.5px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.kpi{position:relative;overflow:hidden}
-.kpi small{color:var(--mut);font-size:12px}.kpi .big{font-size:34px;font-weight:700}
-.kpi .bar{height:6px;border-radius:9px;background:#ffffff14;margin-top:8px;overflow:hidden}.kpi .bar i{display:block;height:100%;width:50%;border-radius:9px;transition:width .8s,background .8s}
-.grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px}
-.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-canvas{display:block;width:100%}
-#map{height:420px;background:#050a1c}
-.wx{position:absolute;left:10px;top:10px;background:#050a1ccc;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;color:#e8efff}
-.wx b{font-size:24px;font-family:Rajdhani}
-.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:11px;padding:4px 9px;border-radius:99px;background:#050a1ccc;border:1px solid var(--line);color:#e8efff}
-.alert{border-color:#22e58b66}.alert.on{border-color:var(--bad);box-shadow:0 0 30px #ff4d6d44;animation:glow 1.4s infinite}
-@keyframes glow{50%{box-shadow:0 0 6px #ff4d6d22}}
-.alert h4{font-size:20px;font-family:Rajdhani;margin:4px 0}
-.alert ul{padding-left:18px;color:var(--mut);font-size:13px;margin-top:6px}
-.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:5px 0}
-.sims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sims button{padding:14px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sims button span{font-size:22px}.sims button.act{border-color:var(--c1);background:#22d3ee26;box-shadow:0 0 18px #22d3ee44}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.out{font-size:13px;color:var(--mut);min-height:60px;line-height:1.6;max-height:200px;overflow:auto}.out p{margin:3px 0}
-.chat{height:170px;overflow:auto;font-size:13px;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-.chat div{padding:7px 10px;border-radius:10px;max-width:90%}.me{background:#2563eb55;align-self:flex-end}.ai{background:#ffffff14}
-.mix .bar{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}.mix .bar i{display:block;height:100%}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-nav a{color:var(--mut);text-decoration:none;font-size:11px;text-align:center;padding:4px 8px;border-radius:10px}nav a span{display:block;font-size:19px}nav a:hover{color:var(--c1)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(30px);opacity:0;background:#0b1740;color:#fff;border:1px solid var(--c1);padding:10px 16px;border-radius:12px;font-size:13px;transition:.3s;z-index:50;pointer-events:none;max-width:90vw}
-#toast.show{opacity:1;transform:translateX(-50%)}
-.scroll{overflow-x:auto}
-footer{text-align:center;color:var(--mut);font-size:12px;padding:10px}
-@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis .kpi:last-child{grid-column:span 2}.grid2,.grid3{grid-template-columns:1fr}#map{height:340px}}
-@media(max-width:480px){.logo{font-size:22px}.tag{display:none}.kpi .big{font-size:28px}.sims{grid-template-columns:repeat(2,1fr)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITYNEXUS - Smart City Dashboard</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="top">
-  <div><div class="logo">CITY<b>NEXUS</b></div><div class="tag">See problems before they become crises</div></div>
-  <div class="search"><input id="citySearch" placeholder="Search any city (e.g. Kolkata, Delhi, London)" value="Kolkata"><button class="pri" id="goBtn">Load</button></div>
-  <div class="live"><i></i><span id="clock">Live</span></div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🏙️</div>
+    <h2>CITYNEXUS</h2>
+    <small>Smart City. Smarter Tomorrow.</small>
+  </div>
+
+  <nav>
+    <button class="active">⌂ Dashboard</button>
+    <button>▷ Simulation</button>
+    <button>▥ Analytics</button>
+    <button>⚙ AI Assistant</button>
+    <button>▣ Reports</button>
+    <button>▤ Results</button>
+    <button>▧ Zones</button>
+    <button>♧ Complaints</button>
+    <button>⚙ Settings</button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="city-art">🌆</div>
+    Building a Smarter, Safer & Greener Tomorrow
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <input class="search" placeholder="⌕ Search zones, infrastructure...">
+  <div class="status">🟢 LIVE</div>
+  <div id="clock"></div>
+  <div class="profile">👤 Sayandeep Maiti</div>
 </header>
 
-<main>
-  <section class="kpis" id="kpis"></section>
+<section class="metrics">
+  <div class="card metric blue">
+    <div class="symbol">💧</div>
+    Water Network
+    <div class="value" id="water">98%</div>
+    <small>Network Health</small>
+  </div>
+  <div class="card metric yellow">
+    <div class="symbol">⚡</div>
+    Power Supply
+    <div class="value" id="power">97%</div>
+    <small>Grid Efficiency</small>
+  </div>
+  <div class="card metric green">
+    <div class="symbol">🚘</div>
+    Traffic Flow
+    <div class="value" id="traffic">94%</div>
+    <small>Road Conditions</small>
+  </div>
+  <div class="card metric purple">
+    <div class="symbol">🌬️</div>
+    Air Quality
+    <div class="value">Good</div>
+    <small>AQI: 42</small>
+  </div>
+  <div class="card metric red">
+    <div class="symbol">🛡️</div>
+    Emergency Ready
+    <div class="value">96%</div>
+    <small>Safety Index</small>
+  </div>
+</section>
 
-  <section class="grid2" id="map-sec">
-    <div class="card">
-      <h3>Live City Map</h3>
-      <div class="mapwrap">
-        <canvas id="map"></canvas>
-        <div class="wx" id="wx">Loading weather…</div>
-        <div class="legend"><span class="chip"><i class="dot" style="background:#22e58b"></i>Normal</span><span class="chip"><i class="dot" style="background:#ffc83d"></i>Warning</span><span class="chip"><i class="dot" style="background:#ff4d6d"></i>Alert</span><span class="chip">Tap a zone pin</span></div>
-      </div>
+<section class="layout">
+  <div class="card map-card">
+    <div class="map-header">
+      <h3>📍 Live City Overview</h3>
+      <button onclick="toggleMap()">2D / 3D</button>
     </div>
-    <div style="display:grid;gap:16px">
-      <div class="card alert" id="alertBox">
-        <h3>AI Alert</h3>
-        <div id="alertBody"><h4 style="color:var(--ok)">All systems normal</h4><div class="tag">Run a simulation to test how the city responds.</div></div>
-      </div>
-      <div class="card">
-        <h3>Green Impact</h3>
-        <div class="row"><span>CO₂ reduced</span><b id="co2">12.58 tons</b></div>
-        <div class="row"><span>Water saved</span><b id="wsave">4.216 million litres</b></div>
-        <button style="width:100%;margin-top:8px" id="reportBtn">Download city report</button>
-      </div>
+    <div class="map" id="cityMap">
+      <div class="road"></div>
+      <div class="road two"></div>
+      <div class="marker one">💧 Water Healthy</div>
+      <div class="marker two">🚘 Traffic Smooth</div>
+      <div class="marker three">🌿 Air Quality Good</div>
+      <div class="marker four">⚡ Power Stable</div>
+      <div class="map-label">CITYNEXUS SMART CITY</div>
     </div>
-  </section>
+  </div>
 
-  <section class="grid3" id="sim-sec">
-    <div class="card">
-      <h3>Run a Simulation</h3>
-      <div class="sims" id="sims"></div>
-      <button class="pri" style="width:100%;margin-top:12px" id="startBtn">▶ Start simulation</button>
-      <div class="out" id="simOut" style="margin-top:10px">Pick a scenario and press Start.</div>
-    </div>
-    <div class="card">
-      <h3>City Analytics (live forecast)</h3>
-      <canvas id="chart" height="190"></canvas>
-      <div class="tag" style="margin-top:6px"><span style="color:#22d3ee">━</span> Temperature °C &nbsp; <span style="color:#8b5cf6">▮</span> Rain chance %</div>
-    </div>
-    <div class="card">
-      <h3>Infrastructure Status</h3>
-      <div id="infra"></div>
-    </div>
-  </section>
+  <div class="card alert">
+    <h3>⚠ AI ALERT</h3>
+    <h4>Flood Risk Detected in Zone 4</h4>
+    <p>Risk Level: <strong class="red">HIGH</strong></p>
+    <p>Cause: Heavy Rainfall</p>
+    <p>Affected Area: Zone 4</p>
+    <p>Estimated Impact: 12:00 PM</p>
+    <button class="primary" onclick="showAlert()">View Details →</button>
+    <hr>
+    <p>✓ Check nearby drains</p>
+    <p>✓ Monitor water levels</p>
+    <p>✓ Alert nearby hospitals</p>
+  </div>
+</section>
 
-  <section class="card" id="live-sec">
-    <h3>Live City Data (real)</h3>
-    <div class="out" id="liveText" style="min-height:0;margin-bottom:8px">Loading…</div>
-    <div class="scroll"><table><thead><tr><th>Time</th><th>Temp</th><th>Rain chance</th><th>Wind</th></tr></thead><tbody id="hourly"></tbody></table></div>
-    <div class="tag" style="margin-top:6px">Source: Open-Meteo weather and air quality models. Zones and infrastructure below are simulated.</div>
-  </section>
+<section class="grid-four">
 
-  <section class="grid3" id="tools">
-    <div class="card">
-      <h3>Zone Monitor</h3>
-      <input id="zoneSearch" placeholder="Search zones or areas" style="margin-bottom:8px">
-      <table><thead><tr><th>Zone</th><th>Area</th><th>Status</th></tr></thead><tbody id="zoneBody"></tbody></table>
-    </div>
-    <div class="card">
-      <h3>AI Assistant</h3>
-      <div class="chat" id="chat"><div class="ai">Ask me about water, power, traffic, air, hospitals, weather or zones.</div></div>
-      <div class="search"><input id="q" placeholder="Type your question"><button class="pri" id="askBtn">Ask</button></div>
-    </div>
-    <div class="card">
-      <h3>Citizen Complaints</h3>
-      <select id="ctype"><option>Pothole</option><option>Water leakage</option><option>Power cut</option><option>Garbage</option><option>Street light</option><option>Traffic jam</option></select>
-      <input id="cloc" placeholder="Location" style="margin:8px 0">
-      <button class="pri" style="width:100%" id="cbtn">Submit complaint</button>
-      <div class="out" id="clist" style="margin-top:8px;min-height:40px"></div>
-    </div>
-  </section>
+  <div class="card">
+    <h3>📊 City Analytics</h3>
+    <p class="muted">Infrastructure performance</p>
+    <canvas id="analytics"></canvas>
+  </div>
 
-  <section class="grid3" id="more">
-    <div class="card mix">
-      <h3>Energy Mix</h3>
-      <div id="mix"></div>
+  <div class="card">
+    <h3>🧊 Run Simulation</h3>
+    <div class="sim-buttons">
+      <button onclick="simulate('Heavy Rain')">💧 Heavy Rain</button>
+      <button onclick="simulate('Heatwave')">🌡️ Heatwave</button>
+      <button onclick="simulate('Earthquake')">🌊 Earthquake</button>
+      <button onclick="simulate('Cyclone')">🛡️ Cyclone</button>
     </div>
-    <div class="card">
-      <h3>Hospitals and Transport</h3>
-      <div id="hosp"></div>
-      <h3 style="margin-top:14px">6-hour Forecast</h3>
-      <table><thead><tr><th>Hour</th><th>Power MW</th><th>Traffic</th></tr></thead><tbody id="fc"></tbody></table>
+    <button class="primary" onclick="startSimulation()">▶ Start Simulation</button>
+    <p id="simulationResult"></p>
+  </div>
+
+  <div class="card">
+    <h3>📡 Infrastructure</h3>
+    <div class="progress"><p>Water Supply 98%</p><div class="bar"><span style="width:98%;background:#00cfff"></span></div></div>
+    <div class="progress"><p>Power Grid 97%</p><div class="bar"><span style="width:97%;background:#ffcf36"></span></div></div>
+    <div class="progress"><p>Road Network 94%</p><div class="bar"><span style="width:94%;background:#00e5a0"></span></div></div>
+    <div class="progress"><p>Healthcare 96%</p><div class="bar"><span style="width:96%;background:#b15cff"></span></div></div>
+    <div class="progress"><p>Public Transport 93%</p><div class="bar"><span style="width:93%;background:#00cfff"></span></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🌳 Green Impact</h3>
+    <div class="tree">🌳</div>
+    <p>CO₂ Reduced</p>
+    <h2 class="green">12.5 Tons</h2>
+    <p>Trees Planted: 4,121</p>
+    <div class="bar"><span style="width:75%;background:#00e5a0"></span></div>
+  </div>
+</section>
+
+<section class="bottom-grid">
+
+  <div class="card">
+    <h3>🌐 Live City Data</h3>
+    <div class="city-tabs">
+      <button class="active" onclick="changeCity('Kolkata')">Kolkata</button>
+      <button onclick="changeCity('Haldia')">Haldia</button>
+      <button onclick="changeCity('Tamluk')">Tamluk</button>
     </div>
-    <div class="card">
-      <h3>Simulation History</h3>
-      <div class="scroll" style="max-height:170px"><table><thead><tr><th>Time</th><th>Scenario</th><th>Score</th></tr></thead><tbody id="hist"></tbody></table></div>
-      <button style="width:100%;margin-top:8px" id="csvBtn">Download CSV</button>
-      <h3 style="margin-top:14px">Settings</h3>
-      <label class="row"><span>Auto-run random simulations</span><input type="checkbox" id="auto" style="width:auto"></label>
-      <label class="row"><span>Light mode</span><input type="checkbox" id="light" style="width:auto"></label>
+    <h4 id="cityName">Kolkata</h4>
+    <table>
+      <thead><tr><th>Time</th><th>Temperature</th><th>Rain Chance</th></tr></thead>
+      <tbody id="weatherData"></tbody>
+    </table>
+    <small>Source: Demo data. Connect a weather API for live readings.</small>
+  </div>
+
+  <div class="card">
+    <h3>🤖 AI Assistant</h3>
+    <div class="robot">🤖</div>
+    <div class="ai-message" id="aiResponse">
+      Hello! How can I help you today?
     </div>
-  </section>
+    <div class="ai-input">
+      <input id="aiInput" placeholder="Ask about your city...">
+      <button onclick="askAI()">➤</button>
+    </div>
+    <div class="sim-buttons">
+      <button onclick="quickAsk('Traffic')">Traffic</button>
+      <button onclick="quickAsk('Water')">Water Status</button>
+      <button onclick="quickAsk('Safety')">Safety</button>
+      <button onclick="quickAsk('City Tips')">City Tips</button>
+    </div>
+  </div>
+
+  <div class="card quick">
+    <h3>⚡ Quick Actions</h3>
+    <button onclick="downloadReport()">⬇ Download City Report</button>
+    <button onclick="showAlert()">🚨 Report a Problem</button>
+    <button onclick="toggleMap()">📍 View Map</button>
+    <button onclick="contactAuthorities()">📞 Contact Authorities</button>
+  </div>
+
+</section>
+
+<footer class="footer">
+  CITYNEXUS v2.0 | Smarter City, Better Life
+</footer>
+
 </main>
-<footer>CityNexus v3.0 · Weather and air quality are live; zone and infrastructure data are simulated for demonstration</footer>
+</div>
 
-<nav>
-  <a href="#top"><span>🏙️</span>Home</a><a href="#map-sec"><span>🗺️</span>Map</a><a href="#sim-sec"><span>⚡</span>Simulate</a><a href="#live-sec"><span>📡</span>Live</a><a href="#tools"><span>🤖</span>Tools</a><a href="#more"><span>📊</span>More</a>
-</nav>
-<div id="toast"></div>
 <script src="script.js"></script>
 </body>
 </html>
