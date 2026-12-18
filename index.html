@@ -3,404 +3,686 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CITYNEXUS | Smart City Dashboard</title>
+<title>CITYNEXUS | Smart City Intelligence</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#020916;
+  --panel:rgba(7,22,40,.86);
+  --line:#123955;
+  --cyan:#16d9ff;
+  --blue:#287cff;
+  --green:#37e58c;
+  --yellow:#ffd84a;
+  --red:#ff5572;
+  --purple:#a86cff;
+  --text:#edf8ff;
+  --muted:#7895aa;
+}
+
 body{
+  background:
+    radial-gradient(circle at 70% 0%,#07305255,transparent 35%),
+    radial-gradient(circle at 20% 80%,#10245a33,transparent 35%),
+    var(--bg);
+  color:var(--text);
   font-family:Inter,Arial,sans-serif;
-  background:#06101f;
-  color:#eaf6ff;
+  min-height:100vh;
   overflow-x:hidden;
 }
+
 button,input,select{font:inherit}
 button{cursor:pointer}
 
 .app{display:flex;min-height:100vh}
 
 /* SIDEBAR */
+
 .sidebar{
-  width:220px;
-  background:linear-gradient(180deg,#081a31,#061020);
-  border-right:1px solid #173652;
-  padding:20px 14px;
+  width:225px;
   position:fixed;
-  left:0;top:0;bottom:0;
-  z-index:20;
+  top:0;
+  bottom:0;
+  left:0;
+  z-index:50;
+  padding:20px 13px;
+  background:linear-gradient(180deg,#06182b,#030d1b);
+  border-right:1px solid #17405d;
+  box-shadow:10px 0 40px #0008;
 }
+
 .logo{
-  font-size:22px;
-  font-weight:800;
-  letter-spacing:.5px;
-  margin:5px 10px 4px;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+  padding:5px 10px;
 }
-.logo span{color:#20d9ff}
+
+.logo span{color:var(--cyan)}
+
 .tagline{
-  font-size:10px;
-  color:#7892a9;
-  margin:0 10px 25px;
+  color:#66849b;
+  font-size:9px;
+  padding:3px 10px 25px;
 }
+
 .nav button{
   width:100%;
   border:0;
   background:transparent;
-  color:#8da6bc;
+  color:#829caf;
   padding:11px 12px;
-  text-align:left;
-  border-radius:9px;
   margin:3px 0;
+  border-radius:8px;
+  text-align:left;
+  transition:.2s;
 }
-.nav button:hover,.nav button.active{
+
+.nav button:hover,
+.nav button.active{
   color:#fff;
-  background:linear-gradient(90deg,#12395c,#0d2944);
-  box-shadow:inset 3px 0 #20d9ff;
+  background:linear-gradient(90deg,#123b5d,#0b243d);
+  box-shadow:inset 3px 0 var(--cyan),0 0 15px #00d9ff14;
 }
-.nav span{margin-right:9px}
+
+.nav-icon{
+  width:22px;
+  display:inline-block;
+}
 
 /* MAIN */
+
 .main{
-  margin-left:220px;
-  width:calc(100% - 220px);
-  padding:18px;
+  margin-left:225px;
+  width:calc(100% - 225px);
+  padding:17px;
 }
+
 .topbar{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:15px;
+  gap:12px;
+  margin-bottom:13px;
 }
+
 .search{
   flex:1;
-  max-width:520px;
-  background:#0a1b30;
-  border:1px solid #193954;
-  border-radius:12px;
+  max-width:500px;
   padding:10px 14px;
+  background:#07192c;
+  border:1px solid #16405c;
+  border-radius:11px;
+  box-shadow:0 0 20px #00cfff09;
 }
+
 .search input{
   width:90%;
-  background:none;
   border:0;
   outline:0;
+  background:transparent;
   color:#fff;
 }
-.top-meta{font-size:11px;color:#8da6bc}
-.live{color:#43ed9a;margin-right:12px}
+
+.top-right{
+  margin-left:auto;
+  color:#7895aa;
+  font-size:10px;
+}
+
+.live{
+  color:var(--green);
+  margin-right:15px;
+}
+
 .avatar{
   display:inline-grid;
   place-items:center;
-  width:30px;height:30px;
-  background:#174566;
+  width:30px;
+  height:30px;
+  margin-left:7px;
   border-radius:50%;
-  margin-left:10px;
+  background:linear-gradient(135deg,#137ba5,#6338b8);
   color:#fff;
+  font-weight:bold;
 }
-.menu{display:none}
 
-/* METRICS */
-.metrics{
+.menu{
+  display:none;
+  background:#102c47;
+  color:#fff;
+  border:1px solid #24506d;
+  border-radius:7px;
+  padding:8px 11px;
+}
+
+/* STATUS CARDS */
+
+.stats{
   display:grid;
   grid-template-columns:repeat(5,1fr);
-  gap:10px;
+  gap:9px;
 }
-.metric,.panel,.alert{
-  background:linear-gradient(145deg,#0b2038,#08182b);
-  border:1px solid #173957;
-  border-radius:12px;
-  box-shadow:0 8px 25px #0003;
-}
-.metric{
-  padding:14px;
+
+.stat{
   position:relative;
+  padding:12px;
+  min-height:82px;
+  background:linear-gradient(145deg,#0a2138cc,#061527dd);
+  border:1px solid #17415d;
+  border-radius:10px;
   overflow:hidden;
+  box-shadow:0 8px 25px #0005;
 }
-.metric:after{
+
+.stat:after{
   content:"";
   position:absolute;
-  left:0;bottom:0;
-  width:100%;height:3px;
-  background:#20d9ff;
+  bottom:0;
+  left:0;
+  right:0;
+  height:2px;
+  background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);
 }
-.metric:nth-child(2):after{background:#ffd33d}
-.metric:nth-child(3):after{background:#43ed9a}
-.metric:nth-child(4):after{background:#a875ff}
-.metric:nth-child(5):after{background:#ff5f76}
-.label{font-size:11px;color:#91abc0}
-.value{font-size:25px;font-weight:800;margin-top:5px}
-.sub{font-size:10px;color:#43ed9a;margin-top:3px}
+
+.stat:nth-child(2):after{background:var(--yellow);box-shadow:0 0 12px var(--yellow)}
+.stat:nth-child(3):after{background:var(--green);box-shadow:0 0 12px var(--green)}
+.stat:nth-child(4):after{background:var(--purple);box-shadow:0 0 12px var(--purple)}
+.stat:nth-child(5):after{background:var(--red);box-shadow:0 0 12px var(--red)}
+
+.stat-label{
+  color:#7895aa;
+  font-size:10px;
+}
+
+.stat-value{
+  font-size:25px;
+  font-weight:800;
+  margin:5px 0 2px;
+}
+
+.up{
+  color:var(--green);
+  font-size:9px;
+}
 
 /* HERO */
+
 .hero{
   display:grid;
-  grid-template-columns:minmax(0,3fr) 280px;
-  gap:12px;
-  margin-top:12px;
+  grid-template-columns:minmax(0,3fr) 270px;
+  gap:10px;
+  margin-top:10px;
 }
-.map-card{
-  min-height:330px;
-  background:#071729;
-  border:1px solid #173957;
-  border-radius:12px;
-  overflow:hidden;
-}
-.map-head{
-  display:flex;
-  justify-content:space-between;
-  padding:12px 15px;
-  background:#0a1c31;
-}
-.map-title{font-weight:700;font-size:13px}
-.toggle button{
-  background:#102b45;
-  border:0;color:#8da6bc;
-  padding:5px 9px;
-  border-radius:5px;
-}
-.toggle .active{background:#20bfe2;color:#fff}
-.map{
-  height:280px;
+
+.city{
   position:relative;
+  height:310px;
   overflow:hidden;
+  border:1px solid #1b506d;
+  border-radius:12px;
   background:
-   radial-gradient(circle at 70% 35%,#1c6b8a55,transparent 20%),
-   linear-gradient(145deg,#102d3d,#081b29 50%,#07111f);
+    linear-gradient(180deg,#08243d,#071522 68%,#04111d);
+  box-shadow:0 0 35px #00bfff10;
 }
-.map:before{
+
+/* futuristic city */
+
+.city:before{
   content:"";
   position:absolute;
-  width:130%;height:35%;
-  left:-10%;bottom:4%;
-  background:#092d3c;
-  transform:rotate(-7deg);
-  border-top:2px solid #1b6379;
+  left:-10%;
+  right:-10%;
+  bottom:18px;
+  height:80px;
+  background:
+    linear-gradient(110deg,transparent 20%,#123b52 20% 21%,transparent 21% 39%,#16455d 39% 40%,transparent 40% 65%,#123d55 65% 66%,transparent 66%),
+    #071d2d;
+  transform:skewY(-5deg);
+  border-top:1px solid #1b718c;
 }
+
+.city:after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:35%;
+  background:linear-gradient(0deg,#020b14cc,transparent);
+  pointer-events:none;
+}
+
+.sky-glow{
+  position:absolute;
+  width:280px;
+  height:180px;
+  right:8%;
+  top:15px;
+  background:#00cfff14;
+  filter:blur(35px);
+  border-radius:50%;
+}
+
 .building{
   position:absolute;
-  bottom:45%;
+  bottom:55px;
   width:35px;
-  background:linear-gradient(#276582,#10283b);
-  border:1px solid #3a8ba8;
-  box-shadow:0 0 12px #20d9ff33;
+  background:linear-gradient(90deg,#0c3048,#145a76,#092438);
+  border:1px solid #2481a1;
+  box-shadow:0 0 15px #00d9ff20;
 }
-.b1{height:100px;left:20%}.b2{height:145px;left:29%;width:42px}
-.b3{height:75px;left:41%}.b4{height:125px;left:50%;width:45px}
-.b5{height:180px;left:61%;width:55px}.b6{height:95px;left:74%}
+
+.building:after{
+  content:"";
+  position:absolute;
+  inset:8px;
+  background:repeating-linear-gradient(
+    180deg,
+    #52eaff99 0 2px,
+    transparent 2px 11px
+  );
+}
+
+.b1{height:105px;left:18%}
+.b2{height:155px;left:27%;width:42px}
+.b3{height:78px;left:39%}
+.b4{height:130px;left:49%;width:43px}
+.b5{height:190px;left:60%;width:55px}
+.b6{height:100px;left:75%}
+
+.city-head{
+  position:absolute;
+  top:11px;
+  left:14px;
+  right:14px;
+  display:flex;
+  justify-content:space-between;
+  z-index:5;
+}
+
+.city-title{
+  font-size:12px;
+  font-weight:700;
+}
+
+.mode button{
+  border:1px solid #24516c;
+  background:#061828dd;
+  color:#7895aa;
+  padding:5px 8px;
+  border-radius:5px;
+}
+
+.mode .active{
+  color:#fff;
+  background:#137aa2;
+}
+
 .marker{
   position:absolute;
-  padding:7px 10px;
-  border-radius:9px;
-  background:#061522dd;
+  z-index:5;
+  padding:6px 9px;
+  border-radius:8px;
+  background:#041421dd;
   border:1px solid #20d9ff88;
-  font-size:9px;
-  box-shadow:0 0 18px #20d9ff33;
+  font-size:8px;
+  backdrop-filter:blur(5px);
 }
-.marker b{font-size:10px}
-.water{left:8%;top:28%}
-.air{left:50%;top:12%;border-color:#43ed9a88}
-.traffic{left:12%;bottom:18%;border-color:#a875ff88}
-.power{left:43%;bottom:14%;border-color:#ffd33d88}
-.flood{right:7%;top:25%;border-color:#ff526988;color:#ff7a8b}
-.zoom{
+
+.marker b{font-size:10px;color:#fff}
+
+.m1{left:7%;top:28%}
+.m2{left:48%;top:20%;border-color:#43ed9a99}
+.m3{left:11%;bottom:25%;border-color:#a86cff99}
+.m4{left:44%;bottom:17%;border-color:#ffd84a99}
+.m5{right:7%;top:31%;border-color:#ff557299}
+
+.city-controls{
   position:absolute;
-  left:10px;top:10px;
-  display:flex;flex-direction:column;
+  left:10px;
+  top:55px;
+  z-index:8;
+  display:flex;
+  flex-direction:column;
 }
-.zoom button{
-  width:27px;height:27px;
-  border:1px solid #31516b;
-  background:#071827cc;
+
+.city-controls button{
+  width:26px;
+  height:26px;
+  border:1px solid #28536c;
+  background:#041421dd;
   color:#fff;
 }
 
 /* ALERT */
-.alert{padding:15px;border-color:#71304a}
-.alert h3{font-size:12px;color:#ff687e}
-.alert .big{font-size:17px;font-weight:700;margin:12px 0}
-.risk{
-  background:#572033;color:#ff7185;
-  padding:4px 8px;border-radius:5px;font-size:9px;
-}
-.alert p,.alert li{font-size:10px;color:#91abc0;line-height:1.7}
-.alert ul{padding-left:17px}
-.alert button{
-  width:100%;padding:8px;
-  border:1px solid #ff536c;
-  background:#421b2a;color:#fff;
-  border-radius:7px;margin:8px 0;
+
+.alert{
+  padding:14px;
+  border:1px solid #713249;
+  border-radius:12px;
+  background:linear-gradient(145deg,#190d1a,#0a1728);
+  box-shadow:0 0 25px #ff3d5c10;
 }
 
-/* PANELS */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
-  margin-top:12px;
+.alert-title{
+  color:#ff647c;
+  font-size:10px;
+  font-weight:bold;
 }
-.panel{padding:13px}
-.title{
-  font-size:12px;
-  font-weight:700;
-  margin-bottom:10px;
+
+.alert h2{
+  font-size:16px;
+  margin:12px 0;
 }
-.muted{color:#7892a9;font-size:9px}
-.chart{height:95px}
-.chart svg{width:100%;height:100%}
-.legend{display:flex;gap:10px;font-size:9px;color:#7892a9}
-.dot{
+
+.high{
   display:inline-block;
-  width:7px;height:7px;
-  border-radius:50%;
-  margin-right:3px;
+  padding:4px 8px;
+  background:#4b1728;
+  color:#ff7187;
+  border-radius:5px;
+  font-size:8px;
 }
-.sim{
+
+.alert-info{
+  margin:10px 0;
+  color:#849eb1;
+  font-size:9px;
+  line-height:1.8;
+}
+
+.alert button{
+  width:100%;
+  padding:8px;
+  border-radius:6px;
+  border:1px solid #ed4865;
+  background:#3b1725;
+  color:#fff;
+  margin-bottom:9px;
+}
+
+.alert ul{
+  padding-left:16px;
+  color:#849eb1;
+  font-size:9px;
+  line-height:1.8;
+}
+
+/* DASHBOARD PANELS */
+
+.dashboard{
+  display:grid;
+  grid-template-columns:1.25fr 1fr 1fr 1fr;
+  gap:9px;
+  margin-top:10px;
+}
+
+.panel{
+  padding:12px;
+  background:linear-gradient(145deg,#091e34e8,#061527e8);
+  border:1px solid #163b56;
+  border-radius:10px;
+  box-shadow:0 7px 22px #0004;
+}
+
+.panel-title{
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:9px;
+}
+
+.small{
+  color:#718da2;
+  font-size:8px;
+}
+
+.chart{
+  height:82px;
+}
+
+.chart svg{
+  width:100%;
+  height:100%;
+}
+
+.sim-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:6px;
+  gap:5px;
 }
-.sim button,.quick button{
-  background:#102942;
-  border:1px solid #204665;
-  color:#b8d0e2;
-  padding:8px;
-  border-radius:7px;
-  font-size:9px;
+
+.sim-grid button,
+.quick button{
+  padding:7px;
+  border-radius:6px;
+  border:1px solid #204862;
+  background:#0b2943;
+  color:#9db6c8;
+  font-size:8px;
 }
+
 .primary{
   width:100%;
-  margin-top:8px;
-  padding:9px;
+  margin-top:7px;
+  padding:8px;
   border:0;
-  border-radius:7px;
-  color:white;
-  background:linear-gradient(90deg,#147bdb,#784ee8);
+  border-radius:6px;
+  color:#fff;
+  background:linear-gradient(90deg,#087fc7,#7048dc);
 }
-.bar{margin:9px 0}
-.bar span{
+
+.progress{
+  margin:8px 0;
+}
+
+.progress-head{
   display:flex;
   justify-content:space-between;
-  font-size:9px;
-  color:#8da6bc;
+  color:#829caf;
+  font-size:8px;
 }
+
 .track{
-  height:5px;background:#10283d;
-  border-radius:10px;margin-top:4px;
+  height:5px;
+  background:#112c42;
+  border-radius:10px;
+  margin-top:4px;
 }
+
 .fill{
   height:100%;
   border-radius:10px;
-  background:linear-gradient(90deg,#20d9ff,#43ed9a);
+  background:linear-gradient(90deg,#12d5ff,#36e38a);
 }
-.green .big{
+
+.green-number{
   font-size:23px;
   font-weight:800;
-  color:#43ed9a;
+  color:var(--green);
 }
-.green p{font-size:10px;color:#8da6bc;line-height:1.8}
 
-/* PRACTICAL SECTION */
+.green-text{
+  color:#7895aa;
+  font-size:9px;
+  line-height:1.8;
+}
+
+/* PRACTICAL BOXES */
+
 .practical{
   display:grid;
-  grid-template-columns:1.2fr 1fr 1fr 1fr;
-  gap:10px;
-  margin-top:12px;
+  grid-template-columns:1.3fr 1fr 1fr 1fr;
+  gap:9px;
+  margin-top:10px;
 }
-table{width:100%;border-collapse:collapse;font-size:9px}
-th,td{
-  padding:6px 3px;
-  border-bottom:1px solid #163149;
-  text-align:left;
-  color:#91abc0;
-}
-th{color:#d7e8f5}
-.zone-row{
+
+.zone{
   display:flex;
   justify-content:space-between;
-  padding:7px 0;
-  border-bottom:1px solid #163149;
-  font-size:9px;
+  padding:6px 0;
+  border-bottom:1px solid #123047;
+  font-size:8px;
+  color:#829caf;
 }
-.normal{color:#43ed9a}
-.quick{display:grid;gap:6px}
-select,input{
+
+.normal{color:var(--green)}
+.warning{color:var(--red)}
+
+table{
   width:100%;
-  padding:8px;
-  background:#071827;
-  color:#b9cede;
-  border:1px solid #20435d;
+  border-collapse:collapse;
+  font-size:8px;
+}
+
+th,td{
+  padding:5px 2px;
+  border-bottom:1px solid #123047;
+  text-align:left;
+  color:#819aac;
+}
+
+th{color:#d7e9f4}
+
+input,select{
+  width:100%;
+  padding:7px;
+  margin-top:6px;
+  border:1px solid #21465f;
   border-radius:6px;
   outline:0;
+  background:#041422;
+  color:#bcd2df;
+  font-size:8px;
 }
-.complaint{margin-top:7px}
-.energy{margin-top:8px}
-.energy-line{
-  height:8px;
-  margin:5px 0;
-  border-radius:5px;
-  background:#163049;
+
+.energy-row{
+  margin:6px 0;
 }
-.energy-line div{height:100%;border-radius:5px;background:#20d9ff}
-.energy-line:nth-child(2) div{background:#ffd33d}
-.energy-line:nth-child(3) div{background:#a875ff}
-.energy-line:nth-child(4) div{background:#43ed9a}
+
+.energy-label{
+  display:flex;
+  justify-content:space-between;
+  font-size:8px;
+  color:#839cae;
+}
+
+.energy-bar{
+  height:5px;
+  background:#102a3f;
+  border-radius:8px;
+  margin-top:3px;
+}
+
+.energy-fill{
+  height:100%;
+  border-radius:8px;
+  background:var(--cyan);
+}
+
+.energy-row:nth-child(3) .energy-fill{background:var(--yellow)}
+.energy-row:nth-child(4) .energy-fill{background:var(--purple)}
+.energy-row:nth-child(5) .energy-fill{background:var(--green)}
+
+.quick{
+  display:grid;
+  gap:5px;
+}
 
 footer{
   text-align:center;
-  padding:20px 0 5px;
-  font-size:9px;
-  color:#58748a;
+  color:#49677c;
+  font-size:8px;
+  padding:16px 0 3px;
 }
 
 /* TOAST */
+
 .toast{
   position:fixed;
   right:20px;
   bottom:20px;
-  background:#102d45;
-  border:1px solid #20d9ff;
-  padding:12px 18px;
-  border-radius:8px;
+  z-index:100;
   display:none;
-  z-index:50;
+  padding:11px 16px;
+  border-radius:8px;
+  background:#092942;
+  border:1px solid var(--cyan);
+  color:#fff;
+  box-shadow:0 0 25px #00d9ff33;
+  font-size:10px;
 }
 
-/* MOBILE */
-@media(max-width:900px){
-  .sidebar{width:190px}
-  .main{margin-left:190px;width:calc(100% - 190px)}
-  .metrics{grid-template-columns:repeat(3,1fr)}
-  .grid{grid-template-columns:repeat(2,1fr)}
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .dashboard{grid-template-columns:repeat(2,1fr)}
   .practical{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:650px){
+
+@media(max-width:700px){
+
   .sidebar{
     transform:translateX(-100%);
     transition:.25s;
   }
-  .sidebar.open{transform:translateX(0)}
+
+  .sidebar.open{
+    transform:translateX(0);
+  }
+
   .main{
     margin-left:0;
     width:100%;
     padding:10px;
   }
-  .menu{
-    display:block;
-    background:#102942;
-    border:1px solid #204665;
-    color:#fff;
-    border-radius:7px;
-    padding:8px 11px;
+
+  .menu{display:block}
+
+  .top-right{display:none}
+
+  .stats{
+    grid-template-columns:repeat(2,1fr);
   }
-  .topbar{flex-wrap:wrap}
-  .search{order:2;flex-basis:100%}
-  .top-meta{display:none}
-  .metrics{grid-template-columns:repeat(2,1fr)}
-  .hero{grid-template-columns:1fr}
-  .grid,.practical{grid-template-columns:1fr 1fr}
+
+  .hero{
+    grid-template-columns:1fr;
+  }
+
+  .city{
+    height:280px;
+  }
+
+  .dashboard,
+  .practical{
+    grid-template-columns:1fr 1fr;
+  }
 }
-@media(max-width:430px){
-  .grid,.practical{grid-template-columns:1fr}
-  .metrics{grid-template-columns:1fr 1fr}
+
+@media(max-width:450px){
+
+  .stats,
+  .dashboard,
+  .practical{
+    grid-template-columns:1fr;
+  }
+
+  .city{
+    height:260px;
+  }
+
+  .search{
+    order:2;
+    width:100%;
+    flex-basis:100%;
+  }
+
+  .topbar{
+    flex-wrap:wrap;
+  }
 }
 </style>
 </head>
@@ -409,6 +691,8 @@ footer{
 
 <div class="app">
 
+<!-- SIDEBAR -->
+
 <aside class="sidebar" id="sidebar">
 
   <div class="logo">CITY<span>NEXUS</span></div>
@@ -416,15 +700,41 @@ footer{
 
   <nav class="nav">
 
-    <button class="active">🏠 <span>Dashboard</span></button>
-    <button>⚡ <span>Simulations</span></button>
-    <button>📊 <span>Analytics</span></button>
-    <button>📄 <span>Reports</span></button>
-    <button>🎯 <span>Results</span></button>
-    <button>📍 <span>Zones</span></button>
-    <button>🤖 <span>AI Assistant</span></button>
-    <button>💬 <span>Complaints</span></button>
-    <button>⚙️ <span>Settings</span></button>
+    <button class="active">
+      <span class="nav-icon">◈</span> Dashboard
+    </button>
+
+    <button>
+      <span class="nav-icon">⚡</span> Simulations
+    </button>
+
+    <button>
+      <span class="nav-icon">▥</span> Analytics
+    </button>
+
+    <button>
+      <span class="nav-icon">▤</span> Reports
+    </button>
+
+    <button>
+      <span class="nav-icon">◉</span> Results
+    </button>
+
+    <button>
+      <span class="nav-icon">⌖</span> Zones
+    </button>
+
+    <button>
+      <span class="nav-icon">✦</span> AI Assistant
+    </button>
+
+    <button>
+      <span class="nav-icon">◇</span> Complaints
+    </button>
+
+    <button>
+      <span class="nav-icon">⚙</span> Settings
+    </button>
 
   </nav>
 
@@ -433,435 +743,406 @@ footer{
 
 <main class="main">
 
-  <div class="topbar">
+<!-- TOPBAR -->
 
-    <button class="menu" id="menuBtn">☰</button>
+<div class="topbar">
 
-    <div class="search">
-      🔎
-      <input id="search" placeholder="Search zones, infrastructure...">
+  <button class="menu" id="menuBtn">☰</button>
+
+  <div class="search">
+    ◉
+    <input id="search" placeholder="Search zones, infrastructure...">
+  </div>
+
+  <div class="top-right">
+    <span class="live">● Live</span>
+    Dec 18, 2026
+    <span class="avatar">SM</span>
+  </div>
+
+</div>
+
+
+<!-- STATUS -->
+
+<section class="stats">
+
+  <div class="stat">
+    <div class="stat-label">💧 Water Network</div>
+    <div class="stat-value">98%</div>
+    <div class="up">▲ 1.5%</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">⚡ Power Supply</div>
+    <div class="stat-value">97%</div>
+    <div class="up">▲ 0.5%</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">🚗 Traffic Flow</div>
+    <div class="stat-value">94%</div>
+    <div class="up">▲ 2%</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">🌿 Air Quality</div>
+    <div class="stat-value">Good</div>
+    <div class="up">AQI 42</div>
+  </div>
+
+  <div class="stat">
+    <div class="stat-label">🛡 Emergency Ready</div>
+    <div class="stat-value">96%</div>
+    <div class="up">▲ 1%</div>
+  </div>
+
+</section>
+
+
+<!-- CITY HERO -->
+
+<section class="hero">
+
+  <div class="city">
+
+    <div class="sky-glow"></div>
+
+    <div class="city-head">
+      <div class="city-title">🌆 CITYNEXUS • Kolkata Smart City</div>
+
+      <div class="mode">
+        <button>2D</button>
+        <button class="active">3D</button>
+      </div>
     </div>
 
-    <div class="top-meta">
-      <span class="live">● Live</span>
-      Dec 18, 2026
-      <span class="avatar">SM</span>
-      Sayandeep Maiti
+    <div class="city-controls">
+      <button>+</button>
+      <button>−</button>
+      <button>◎</button>
+    </div>
+
+    <div class="building b1"></div>
+    <div class="building b2"></div>
+    <div class="building b3"></div>
+    <div class="building b4"></div>
+    <div class="building b5"></div>
+    <div class="building b6"></div>
+
+    <div class="marker m1">
+      💧 Water<br><b>Healthy</b>
+    </div>
+
+    <div class="marker m2">
+      🌿 Air Quality<br><b>Good</b>
+    </div>
+
+    <div class="marker m3">
+      🚗 Traffic<br><b>Smooth</b>
+    </div>
+
+    <div class="marker m4">
+      ⚡ Power<br><b>Stable</b>
+    </div>
+
+    <div class="marker m5">
+      ⚠ Flood Risk<br><b>Moderate</b>
     </div>
 
   </div>
 
 
-  <!-- TOP METRICS -->
+  <!-- AI ALERT -->
 
-  <section class="metrics">
+  <div class="alert">
 
-    <div class="metric">
-      <div class="label">💧 Water Network</div>
-      <div class="value">98%</div>
-      <div class="sub">▲ 1.5% today</div>
+    <div class="alert-title">⚠ AI ALERT</div>
+
+    <h2>Flood Risk Detected in Zone 4</h2>
+
+    <span class="high">HIGH RISK</span>
+
+    <div class="alert-info">
+      <b>Cause:</b> Heavy rainfall + drainage overflow<br>
+      <b>Affected Area:</b> 2.8 km²<br>
+      <b>Estimated Impact:</b> 12,000+ people
     </div>
 
-    <div class="metric">
-      <div class="label">⚡ Power Supply</div>
-      <div class="value">97%</div>
-      <div class="sub">▲ 0.5% today</div>
+    <button id="detailsBtn">View Details →</button>
+
+    <div class="alert-info">
+      <b>Recommended Actions:</b>
     </div>
 
-    <div class="metric">
-      <div class="label">🚗 Traffic Flow</div>
-      <div class="value">94%</div>
-      <div class="sub">▲ 2% today</div>
-    </div>
+    <ul>
+      <li>Open drainage gates</li>
+      <li>Redirect traffic</li>
+      <li>Alert nearby hospitals</li>
+      <li>Monitor river level</li>
+    </ul>
 
-    <div class="metric">
-      <div class="label">🌿 Air Quality</div>
-      <div class="value">Good</div>
-      <div class="sub">AQI 42</div>
-    </div>
+  </div>
 
-    <div class="metric">
-      <div class="label">🛡 Emergency Ready</div>
-      <div class="value">96%</div>
-      <div class="sub">▲ 1% today</div>
-    </div>
-
-  </section>
+</section>
 
 
-  <!-- MAP + ALERT -->
+<!-- MAIN DASHBOARD -->
 
-  <section class="hero">
+<section class="dashboard">
 
-    <div class="map-card">
+  <!-- ANALYTICS -->
 
-      <div class="map-head">
+  <div class="panel">
 
-        <div class="map-title">🌆 Live City Overview</div>
+    <div class="panel-title">📊 City Analytics</div>
 
-        <div class="toggle">
-          <button>2D</button>
-          <button class="active">3D</button>
-        </div>
+    <div class="chart">
 
-      </div>
+      <svg viewBox="0 0 500 130" preserveAspectRatio="none">
 
-      <div class="map">
+        <polyline
+          points="0,100 55,80 110,92 170,60 230,73 290,45 350,55 420,25 500,38"
+          fill="none"
+          stroke="#16d9ff"
+          stroke-width="4"/>
 
-        <div class="building b1"></div>
-        <div class="building b2"></div>
-        <div class="building b3"></div>
-        <div class="building b4"></div>
-        <div class="building b5"></div>
-        <div class="building b6"></div>
+        <polyline
+          points="0,55 60,70 120,48 180,78 240,62 300,72 360,48 430,57 500,30"
+          fill="none"
+          stroke="#ffd84a"
+          stroke-width="4"/>
 
-        <div class="marker water">💧 Water<br><b>Healthy</b></div>
-        <div class="marker air">🌿 Air Quality<br><b>Good</b></div>
-        <div class="marker traffic">🚗 Traffic<br><b>Smooth</b></div>
-        <div class="marker power">⚡ Power<br><b>Stable</b></div>
-        <div class="marker flood">⚠ Flood Risk<br><b>Moderate</b></div>
+        <polyline
+          points="0,80 70,65 130,70 190,50 250,58 310,40 380,45 440,33 500,22"
+          fill="none"
+          stroke="#a86cff"
+          stroke-width="3"/>
 
-        <div class="zoom">
-          <button>+</button>
-          <button>−</button>
-          <button>◎</button>
-        </div>
-
-      </div>
+      </svg>
 
     </div>
 
+    <div class="small">Water • Power • Traffic</div>
 
-    <div class="alert">
+  </div>
 
-      <h3>⚠ AI ALERT</h3>
 
-      <div class="big">Flood Risk Detected in Zone 4</div>
+  <!-- SIMULATION -->
 
-      <span class="risk">HIGH RISK</span>
+  <div class="panel">
 
-      <p>
-        <b>Cause:</b> Heavy rainfall<br>
-        <b>Affected:</b> Zone 4<br>
-        <b>Impact:</b> ~12,000 people
-      </p>
+    <div class="panel-title">⚡ Run Simulation</div>
 
-      <button id="detailsBtn">View Details →</button>
+    <div class="sim-grid">
 
-      <p><b>Recommended Actions:</b></p>
-
-      <ul>
-        <li>Open drainage gates</li>
-        <li>Monitor water levels</li>
-        <li>Alert nearby hospitals</li>
-      </ul>
+      <button data-sim="Heavy Rain">🌧 Heavy Rain</button>
+      <button data-sim="Pandemic">🧬 Pandemic</button>
+      <button data-sim="Heatwave">🌡 Heatwave</button>
+      <button data-sim="Earthquake">〰 Earthquake</button>
+      <button data-sim="Fire">🔥 Fire</button>
+      <button data-sim="Cyber Attack">🛡 Cyber</button>
 
     </div>
 
-  </section>
+    <button class="primary" id="simulateBtn">
+      ▶ Start Simulation
+    </button>
+
+  </div>
 
 
-  <!-- ANALYTICS / SIMULATION / STATUS / GREEN -->
+  <!-- INFRASTRUCTURE -->
 
-  <section class="grid">
+  <div class="panel">
 
-    <div class="panel">
+    <div class="panel-title">⚙ Infrastructure Status</div>
 
-      <div class="title">📊 City Analytics</div>
-
-      <div class="chart">
-
-        <svg viewBox="0 0 500 130" preserveAspectRatio="none">
-
-          <polyline
-            points="0,95 60,75 120,88 180,55 240,70 300,40 360,52 430,25 500,35"
-            fill="none" stroke="#20d9ff" stroke-width="3"/>
-
-          <polyline
-            points="0,55 60,70 120,48 180,78 240,60 300,72 360,48 430,58 500,30"
-            fill="none" stroke="#ffd33d" stroke-width="3"/>
-
-        </svg>
-
+    <div class="progress">
+      <div class="progress-head">
+        <span>Water Supply</span><b>98%</b>
       </div>
-
-      <div class="legend">
-        <span>● Water</span>
-        <span>● Power</span>
-      </div>
-
+      <div class="track"><div class="fill" style="width:98%"></div></div>
     </div>
 
-
-    <div class="panel">
-
-      <div class="title">⚡ Run Simulation</div>
-
-      <div class="sim">
-        <button data-sim="Heavy Rain">🌧 Heavy Rain</button>
-        <button data-sim="Heatwave">🌡 Heatwave</button>
-        <button data-sim="Earthquake">〰 Earthquake</button>
-        <button data-sim="Cyber Attack">🛡 Cyber Attack</button>
+    <div class="progress">
+      <div class="progress-head">
+        <span>Power Grid</span><b>97%</b>
       </div>
-
-      <button class="primary" id="simulateBtn">
-        ▶ Start Simulation
-      </button>
-
+      <div class="track"><div class="fill" style="width:97%"></div></div>
     </div>
 
-
-    <div class="panel">
-
-      <div class="title">⚙ Infrastructure Status</div>
-
-      <div class="bar">
-        <span>Water Supply <b>98%</b></span>
-        <div class="track"><div class="fill" style="width:98%"></div></div>
+    <div class="progress">
+      <div class="progress-head">
+        <span>Road Network</span><b>94%</b>
       </div>
-
-      <div class="bar">
-        <span>Power Grid <b>97%</b></span>
-        <div class="track"><div class="fill" style="width:97%"></div></div>
-      </div>
-
-      <div class="bar">
-        <span>Road Network <b>94%</b></span>
-        <div class="track"><div class="fill" style="width:94%"></div></div>
-      </div>
-
-      <div class="bar">
-        <span>Healthcare <b>96%</b></span>
-        <div class="track"><div class="fill" style="width:96%"></div></div>
-      </div>
-
+      <div class="track"><div class="fill" style="width:94%"></div></div>
     </div>
 
-
-    <div class="panel green">
-
-      <div class="title">🌱 Green Impact</div>
-
-      <div class="big">12.5 tons ↓</div>
-
-      <p>
-        CO₂ reduced<br>
-        Water saved: 4.2M litres<br>
-        Trees equivalent: 4,121
-      </p>
-
+    <div class="progress">
+      <div class="progress-head">
+        <span>Healthcare</span><b>96%</b>
+      </div>
+      <div class="track"><div class="fill" style="width:96%"></div></div>
     </div>
 
-  </section>
+  </div>
 
 
-  <!-- PRACTICAL BOXES -->
+  <!-- GREEN IMPACT -->
 
-  <section class="practical">
+  <div class="panel">
 
+    <div class="panel-title">🌱 Green Impact</div>
 
-    <!-- LIVE DATA -->
+    <div class="green-number">12.5 tons</div>
 
-    <div class="panel">
-
-      <div class="title">🌐 Live City Data</div>
-
-      <div class="muted">Kolkata • Real-time weather</div>
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Temp</th>
-            <th>Rain</th>
-          </tr>
-        </thead>
-
-        <tbody id="weatherRows"></tbody>
-
-      </table>
-
+    <div class="green-text">
+      CO₂ reduced<br>
+      Water saved: 4.2M litres<br>
+      Energy optimized: 18%
     </div>
 
+    <button class="primary" id="greenBtn">
+      View Green Report
+    </button>
 
-    <!-- ZONES -->
+  </div>
 
-    <div class="panel">
+</section>
 
-      <div class="title">📍 Zone Monitor</div>
 
-      <div class="zone-row">
-        Zone 1 — Old Market
-        <span class="normal">● Normal</span>
-      </div>
+<!-- PRACTICAL BOXES -->
 
-      <div class="zone-row">
-        Zone 2 — IT Park
-        <span class="normal">● Normal</span>
-      </div>
+<section class="practical">
 
-      <div class="zone-row">
-        Zone 3 — University
-        <span class="normal">● Normal</span>
-      </div>
 
-      <div class="zone-row">
-        Zone 4 — Riverside
-        <span style="color:#ff667c">● Alert</span>
-      </div>
+  <!-- LIVE CITY DATA -->
 
-      <div class="zone-row">
-        Zone 5 — Industrial
-        <span class="normal">● Normal</span>
-      </div>
+  <div class="panel">
 
+    <div class="panel-title">🌐 Live City Data</div>
+
+    <div class="small">Kolkata • Real-time monitoring</div>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Temp</th>
+          <th>Rain</th>
+        </tr>
+      </thead>
+
+      <tbody id="weatherRows"></tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- ZONE MONITOR -->
+
+  <div class="panel">
+
+    <div class="panel-title">📍 Zone Monitor</div>
+
+    <div class="zone">
+      Zone 1 — Old Market
+      <span class="normal">● Normal</span>
     </div>
 
-
-    <!-- AI ASSISTANT -->
-
-    <div class="panel">
-
-      <div class="title">🤖 AI Assistant</div>
-
-      <div class="muted">
-        Ask about water, traffic, power or emergencies.
-      </div>
-
-      <input id="aiQuestion" style="margin-top:10px"
-             placeholder="Ask something...">
-
-      <button class="primary" id="askAI">Ask AI</button>
-
-      <p id="aiAnswer" class="muted" style="margin-top:8px"></p>
-
+    <div class="zone">
+      Zone 2 — IT Park
+      <span class="normal">● Normal</span>
     </div>
 
-
-    <!-- COMPLAINT -->
-
-    <div class="panel">
-
-      <div class="title">💬 Citizen Complaints</div>
-
-      <select id="complaintType">
-        <option>🕳 Pothole</option>
-        <option>💧 Water Leakage</option>
-        <option>💡 Street Light</option>
-        <option>🚦 Traffic Signal</option>
-      </select>
-
-      <input id="complaintLocation"
-             class="complaint"
-             placeholder="Location">
-
-      <button class="primary" id="complaintBtn">
-        Submit Complaint
-      </button>
-
+    <div class="zone">
+      Zone 3 — University
+      <span class="normal">● Normal</span>
     </div>
 
-
-    <!-- HOSPITALS -->
-
-    <div class="panel">
-
-      <div class="title">🏥 Hospitals & Transport</div>
-
-      <div class="bar">
-        <span>Hospital Beds <b>43%</b></span>
-        <div class="track"><div class="fill" style="width:43%"></div></div>
-      </div>
-
-      <div class="bar">
-        <span>Ambulances Ready <b>86%</b></span>
-        <div class="track"><div class="fill" style="width:86%"></div></div>
-      </div>
-
-      <div class="bar">
-        <span>Buses On Time <b>88%</b></span>
-        <div class="track"><div class="fill" style="width:88%"></div></div>
-      </div>
-
-      <div class="bar">
-        <span>Metro On Time <b>95%</b></span>
-        <div class="track"><div class="fill" style="width:95%"></div></div>
-      </div>
-
+    <div class="zone">
+      Zone 4 — Riverside
+      <span class="warning">● Alert</span>
     </div>
 
-
-    <!-- FORECAST -->
-
-    <div class="panel">
-
-      <div class="title">📈 6-Hour Forecast</div>
-
-      <table>
-        <tr><th>Hour</th><th>Power</th><th>Traffic</th></tr>
-        <tr><td>20:00</td><td>520 MW</td><td>Medium</td></tr>
-        <tr><td>21:00</td><td>420 MW</td><td>Medium</td></tr>
-        <tr><td>22:00</td><td>420 MW</td><td>Low</td></tr>
-        <tr><td>23:00</td><td>420 MW</td><td>Low</td></tr>
-        <tr><td>00:00</td><td>310 MW</td><td>Low</td></tr>
-      </table>
-
+    <div class="zone">
+      Zone 5 — Industrial
+      <span class="normal">● Normal</span>
     </div>
 
+  </div>
 
-    <!-- ENERGY -->
 
-    <div class="panel">
+  <!-- AI ASSISTANT -->
 
-      <div class="title">🔋 Energy Mix</div>
+  <div class="panel">
 
-      <div class="muted">Solar — 35%</div>
-      <div class="energy-line"><div style="width:35%"></div></div>
+    <div class="panel-title">🤖 AI Assistant</div>
 
-      <div class="muted">Wind — 20%</div>
-      <div class="energy-line"><div style="width:20%"></div></div>
-
-      <div class="muted">Thermal — 46%</div>
-      <div class="energy-line"><div style="width:46%"></div></div>
-
-      <div class="muted">Other — 9%</div>
-      <div class="energy-line"><div style="width:9%"></div></div>
-
+    <div class="small">
+      Ask about water, traffic, power or emergencies.
     </div>
 
+    <input id="aiQuestion" placeholder="Ask a question...">
 
-    <!-- QUICK ACTIONS -->
+    <button class="primary" id="askAI">Ask AI</button>
 
-    <div class="panel">
+    <div class="small" id="aiAnswer" style="margin-top:7px"></div>
 
-      <div class="title">⚡ Quick Actions</div>
+  </div>
 
-      <div class="quick">
 
-        <button id="reportBtn">📄 Download City Report</button>
-        <button id="mapBtn">🗺 View Full Map</button>
-        <button id="resultBtn">📊 Show Simulation Results</button>
-        <button id="settingsBtn">⚙ Open Settings</button>
+  <!-- COMPLAINT -->
 
+  <div class="panel">
+
+    <div class="panel-title">💬 Citizen Complaints</div>
+
+    <select id="complaintType">
+      <option>Pothole</option>
+      <option>Water Leakage</option>
+      <option>Street Light</option>
+      <option>Traffic Signal</option>
+    </select>
+
+    <input id="complaintLocation" placeholder="Location">
+
+    <button class="primary" id="complaintBtn">
+      Submit Complaint
+    </button>
+
+  </div>
+
+
+  <!-- HOSPITALS -->
+
+  <div class="panel">
+
+    <div class="panel-title">🏥 Hospitals & Transport</div>
+
+    <div class="progress">
+      <div class="progress-head">
+        <span>Hospital Beds</span><b>43%</b>
       </div>
-
+      <div class="track"><div class="fill" style="width:43%"></div></div>
     </div>
 
-  </section>
+    <div class="progress">
+      <div class="progress-head">
+        <span>Ambulances Ready</span><b>86%</b>
+      </div>
+      <div class="track"><div class="fill" style="width:86%"></div></div>
+    </div>
 
+    <div class="progress">
+      <div class="progress-head">
+        <span>Buses On Time</span><b>88%</b>
+      </div>
+      <div class="track"><div class="fill" style="width:88%"></div></div>
+    </div>
 
-  <footer>
-    CITYNEXUS v2.0 • AI-Powered Smart City Management • Built for a Better Tomorrow
-  </footer>
-
-</main>
-
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script src="script.js"></script>
-
-</body>
-</html>
+    <div class="progress">
+      <div class="progress-head">
