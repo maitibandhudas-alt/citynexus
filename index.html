@@ -1,204 +1,233 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CITYNEXUS - Smart City Dashboard</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
+// CITYNEXUS INTERACTIVE DASHBOARD
 
-<div class="app">
-<aside class="sidebar">
-  <div class="logo">
-    <div class="logo-icon">🏙️</div>
-    <h2>CITYNEXUS</h2>
-    <small>Smart City. Smarter Tomorrow.</small>
-  </div>
+function updateClock(){
+  document.getElementById("clock").textContent =
+    new Date().toLocaleString();
+}
+setInterval(updateClock,1000);
+updateClock();
 
-  <nav>
-    <button class="active">⌂ Dashboard</button>
-    <button>▷ Simulation</button>
-    <button>▥ Analytics</button>
-    <button>⚙ AI Assistant</button>
-    <button>▣ Reports</button>
-    <button>▤ Results</button>
-    <button>▧ Zones</button>
-    <button>♧ Complaints</button>
-    <button>⚙ Settings</button>
-  </nav>
+// CITY WEATHER DEMO DATA
 
-  <div class="sidebar-footer">
-    <div class="city-art">🌆</div>
-    Building a Smarter, Safer & Greener Tomorrow
-  </div>
-</aside>
+const cities = {
+  Kolkata: [
+    ["19:00","18.8°C","0%"],
+    ["20:00","17.8°C","0%"],
+    ["21:00","17.1°C","0%"],
+    ["22:00","16.8°C","0%"],
+    ["23:00","16.1°C","0%"],
+    ["00:00","15.8°C","0%"],
+    ["01:00","15.1°C","0%"],
+    ["02:00","14.7°C","0%"]
+  ],
+  Haldia: [
+    ["19:00","21.2°C","5%"],
+    ["20:00","20.5°C","5%"],
+    ["21:00","19.8°C","8%"],
+    ["22:00","19.1°C","5%"],
+    ["23:00","18.7°C","5%"],
+    ["00:00","18.2°C","3%"],
+    ["01:00","17.8°C","3%"],
+    ["02:00","17.3°C","2%"]
+  ],
+  Tamluk: [
+    ["19:00","20.1°C","2%"],
+    ["20:00","19.5°C","2%"],
+    ["21:00","18.9°C","0%"],
+    ["22:00","18.2°C","0%"],
+    ["23:00","17.8°C","0%"],
+    ["00:00","17.2°C","0%"],
+    ["01:00","16.8°C","0%"],
+    ["02:00","16.2°C","0%"]
+  ]
+};
 
-<main class="main">
+function changeCity(city){
+  document.getElementById("cityName").textContent=city;
 
-<header class="topbar">
-  <input class="search" placeholder="⌕ Search zones, infrastructure...">
-  <div class="status">🟢 LIVE</div>
-  <div id="clock"></div>
-  <div class="profile">👤 Sayandeep Maiti</div>
-</header>
+  document.getElementById("weatherData").innerHTML =
+    cities[city].map(row =>
+      `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td></tr>`
+    ).join("");
 
-<section class="metrics">
-  <div class="card metric blue">
-    <div class="symbol">💧</div>
-    Water Network
-    <div class="value" id="water">98%</div>
-    <small>Network Health</small>
-  </div>
-  <div class="card metric yellow">
-    <div class="symbol">⚡</div>
-    Power Supply
-    <div class="value" id="power">97%</div>
-    <small>Grid Efficiency</small>
-  </div>
-  <div class="card metric green">
-    <div class="symbol">🚘</div>
-    Traffic Flow
-    <div class="value" id="traffic">94%</div>
-    <small>Road Conditions</small>
-  </div>
-  <div class="card metric purple">
-    <div class="symbol">🌬️</div>
-    Air Quality
-    <div class="value">Good</div>
-    <small>AQI: 42</small>
-  </div>
-  <div class="card metric red">
-    <div class="symbol">🛡️</div>
-    Emergency Ready
-    <div class="value">96%</div>
-    <small>Safety Index</small>
-  </div>
-</section>
+  document.querySelectorAll(".city-tabs button").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.textContent===city
+    );
+  });
+}
 
-<section class="layout">
-  <div class="card map-card">
-    <div class="map-header">
-      <h3>📍 Live City Overview</h3>
-      <button onclick="toggleMap()">2D / 3D</button>
-    </div>
-    <div class="map" id="cityMap">
-      <div class="road"></div>
-      <div class="road two"></div>
-      <div class="marker one">💧 Water Healthy</div>
-      <div class="marker two">🚘 Traffic Smooth</div>
-      <div class="marker three">🌿 Air Quality Good</div>
-      <div class="marker four">⚡ Power Stable</div>
-      <div class="map-label">CITYNEXUS SMART CITY</div>
-    </div>
-  </div>
+changeCity("Kolkata");
 
-  <div class="card alert">
-    <h3>⚠ AI ALERT</h3>
-    <h4>Flood Risk Detected in Zone 4</h4>
-    <p>Risk Level: <strong class="red">HIGH</strong></p>
-    <p>Cause: Heavy Rainfall</p>
-    <p>Affected Area: Zone 4</p>
-    <p>Estimated Impact: 12:00 PM</p>
-    <button class="primary" onclick="showAlert()">View Details →</button>
-    <hr>
-    <p>✓ Check nearby drains</p>
-    <p>✓ Monitor water levels</p>
-    <p>✓ Alert nearby hospitals</p>
-  </div>
-</section>
+// SIMULATION
 
-<section class="grid-four">
+let selectedSimulation="";
 
-  <div class="card">
-    <h3>📊 City Analytics</h3>
-    <p class="muted">Infrastructure performance</p>
-    <canvas id="analytics"></canvas>
-  </div>
+function simulate(type){
+  selectedSimulation=type;
+  document.getElementById("simulationResult").textContent =
+    "Selected: "+type;
+}
 
-  <div class="card">
-    <h3>🧊 Run Simulation</h3>
-    <div class="sim-buttons">
-      <button onclick="simulate('Heavy Rain')">💧 Heavy Rain</button>
-      <button onclick="simulate('Heatwave')">🌡️ Heatwave</button>
-      <button onclick="simulate('Earthquake')">🌊 Earthquake</button>
-      <button onclick="simulate('Cyclone')">🛡️ Cyclone</button>
-    </div>
-    <button class="primary" onclick="startSimulation()">▶ Start Simulation</button>
-    <p id="simulationResult"></p>
-  </div>
+function startSimulation(){
+  if(!selectedSimulation){
+    alert("Please select a simulation first.");
+    return;
+  }
 
-  <div class="card">
-    <h3>📡 Infrastructure</h3>
-    <div class="progress"><p>Water Supply 98%</p><div class="bar"><span style="width:98%;background:#00cfff"></span></div></div>
-    <div class="progress"><p>Power Grid 97%</p><div class="bar"><span style="width:97%;background:#ffcf36"></span></div></div>
-    <div class="progress"><p>Road Network 94%</p><div class="bar"><span style="width:94%;background:#00e5a0"></span></div></div>
-    <div class="progress"><p>Healthcare 96%</p><div class="bar"><span style="width:96%;background:#b15cff"></span></div></div>
-    <div class="progress"><p>Public Transport 93%</p><div class="bar"><span style="width:93%;background:#00cfff"></span></div></div>
-  </div>
+  const results={
+    "Heavy Rain":"Flood monitoring activated. Check drainage and water levels.",
+    "Heatwave":"Heat monitoring activated. Check healthcare and water supply.",
+    "Earthquake":"Emergency preparedness simulation activated.",
+    "Cyclone":"Cyclone preparedness simulation activated."
+  };
 
-  <div class="card">
-    <h3>🌳 Green Impact</h3>
-    <div class="tree">🌳</div>
-    <p>CO₂ Reduced</p>
-    <h2 class="green">12.5 Tons</h2>
-    <p>Trees Planted: 4,121</p>
-    <div class="bar"><span style="width:75%;background:#00e5a0"></span></div>
-  </div>
-</section>
+  document.getElementById("simulationResult").textContent =
+    results[selectedSimulation];
+}
 
-<section class="bottom-grid">
+// AI ASSISTANT DEMO
 
-  <div class="card">
-    <h3>🌐 Live City Data</h3>
-    <div class="city-tabs">
-      <button class="active" onclick="changeCity('Kolkata')">Kolkata</button>
-      <button onclick="changeCity('Haldia')">Haldia</button>
-      <button onclick="changeCity('Tamluk')">Tamluk</button>
-    </div>
-    <h4 id="cityName">Kolkata</h4>
-    <table>
-      <thead><tr><th>Time</th><th>Temperature</th><th>Rain Chance</th></tr></thead>
-      <tbody id="weatherData"></tbody>
-    </table>
-    <small>Source: Demo data. Connect a weather API for live readings.</small>
-  </div>
+function askAI(){
+  const input=document.getElementById("aiInput");
+  const question=input.value.trim();
 
-  <div class="card">
-    <h3>🤖 AI Assistant</h3>
-    <div class="robot">🤖</div>
-    <div class="ai-message" id="aiResponse">
-      Hello! How can I help you today?
-    </div>
-    <div class="ai-input">
-      <input id="aiInput" placeholder="Ask about your city...">
-      <button onclick="askAI()">➤</button>
-    </div>
-    <div class="sim-buttons">
-      <button onclick="quickAsk('Traffic')">Traffic</button>
-      <button onclick="quickAsk('Water')">Water Status</button>
-      <button onclick="quickAsk('Safety')">Safety</button>
-      <button onclick="quickAsk('City Tips')">City Tips</button>
-    </div>
-  </div>
+  if(!question)return;
 
-  <div class="card quick">
-    <h3>⚡ Quick Actions</h3>
-    <button onclick="downloadReport()">⬇ Download City Report</button>
-    <button onclick="showAlert()">🚨 Report a Problem</button>
-    <button onclick="toggleMap()">📍 View Map</button>
-    <button onclick="contactAuthorities()">📞 Contact Authorities</button>
-  </div>
+  const response=document.getElementById("aiResponse");
 
-</section>
+  response.textContent=getAnswer(question);
+  input.value="";
+}
 
-<footer class="footer">
-  CITYNEXUS v2.0 | Smarter City, Better Life
-</footer>
+function quickAsk(topic){
+  document.getElementById("aiResponse").textContent =
+    getAnswer(topic);
+}
 
-</main>
-</div>
+function getAnswer(question){
+  const q=question.toLowerCase();
 
-<script src="script.js"></script>
-</body>
-</html>
+  if(q.includes("traffic"))
+    return "Traffic monitoring demo: Road network efficiency is currently 94%.";
+
+  if(q.includes("water"))
+    return "Water network demo: System health is currently 98%.";
+
+  if(q.includes("power") || q.includes("electricity"))
+    return "Power supply demo: Grid efficiency is currently 97%.";
+
+  if(q.includes("weather"))
+    return "Weather information is displayed in the Live City Data section.";
+
+  if(q.includes("safety") || q.includes("emergency"))
+    return "Emergency readiness demo: Current safety index is 96%.";
+
+  if(q.includes("pollution") || q.includes("air"))
+    return "Air quality demo: AQI is 42, classified as Good.";
+
+  return "Welcome to CITYNEXUS AI. I can provide demo information about traffic, water, power, weather and city safety.";
+}
+
+// ALERT
+
+function showAlert(){
+  alert(
+    "CITYNEXUS ALERT\n\nFlood risk detected in Zone 4.\nThis is a demonstration alert, not a verified real-world emergency."
+  );
+}
+
+// MAP
+
+function toggleMap(){
+  const map=document.getElementById("cityMap");
+  map.classList.toggle("three-d");
+}
+
+// DOWNLOAD REPORT
+
+function downloadReport(){
+  const report=`
+CITYNEXUS SMART CITY REPORT
+---------------------------
+
+Water Network: 98%
+Power Supply: 97%
+Traffic Flow: 94%
+Air Quality: Good
+Emergency Readiness: 96%
+
+City: ${document.getElementById("cityName").textContent}
+
+Generated: ${new Date().toLocaleString()}
+
+Note: Demonstration dashboard data.
+`;
+
+  const blob=new Blob([report],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="CITYNEXUS_Report.txt";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+// CONTACT
+
+function contactAuthorities(){
+  alert(
+    "Emergency Contact Demo\n\nConnect official local emergency contact information before deployment."
+  );
+}
+
+// ANALYTICS CHART
+
+function drawChart(){
+  const canvas=document.getElementById("analytics");
+  const ctx=canvas.getContext("2d");
+
+  const width=canvas.width=canvas.clientWidth*2;
+  const height=canvas.height=300;
+
+  ctx.clearRect(0,0,width,height);
+
+  ctx.strokeStyle="#29456e";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<5;i++){
+    let y=i*65+10;
+    ctx.beginPath();
+    ctx.moveTo(20,y);
+    ctx.lineTo(width-10,y);
+    ctx.stroke();
+  }
+
+  const datasets=[
+    {color:"#00d9ff",values:[55,65,48,75,80,94,98]},
+    {color:"#ffcf47",values:[70,60,75,68,82,80,85]},
+    {color:"#a66cff",values:[30,40,45,60,65,72,88]}
+  ];
+
+  datasets.forEach(data=>{
+    ctx.beginPath();
+    ctx.strokeStyle=data.color;
+    ctx.lineWidth=5;
+
+    data.values.forEach((value,i)=>{
+      const x=20+i*(width-45)/6;
+      const y=height-value*2.7;
+
+      if(i===0)ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    });
+
+    ctx.stroke();
+  });
+}
+
+window.addEventListener("resize",drawChart);
+drawChart();
