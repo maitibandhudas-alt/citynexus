@@ -1,1632 +1,575 @@
-/* =========================================================
-   CITYNEXUS — MAIN JAVASCRIPT
-   3D CITY + SIMULATION + ANALYTICS + UI
-========================================================= */
+/* =========================================
+   CITY NEXUS
+   Urban Intelligence Simulation Engine
+   ========================================= */
 
 
-/* =========================================================
-   BASIC UI
-========================================================= */
-
-const sidebar = document.getElementById("sidebar");
-const modal = document.getElementById("modal");
-const modalTitle = document.getElementById("modalTitle");
-const modalContent = document.getElementById("modalContent");
-
-function toggleSidebar() {
-  sidebar.classList.toggle("open");
-}
-
-
-function setActive(button) {
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  button.classList.add("active");
-
-  if (window.innerWidth < 850) {
-    sidebar.classList.remove("open");
-  }
-}
-
-
-function showToast(message) {
-
-  const old = document.querySelector(".toast");
-
-  if (old) {
-    old.remove();
-  }
-
-  const toast = document.createElement("div");
-
-  toast.className = "toast";
-  toast.textContent = message;
-
-  document.body.appendChild(toast);
-
-  setTimeout(() => {
-    toast.remove();
-  }, 2400);
-}
-
-
-function openModal(title, content) {
-
-  modalTitle.textContent = title;
-  modalContent.innerHTML = content;
-
-  modal.classList.add("show");
-}
-
-
-function closeModal() {
-
-  modal.classList.remove("show");
-}
-
-
-modal.addEventListener("click", function(event) {
-
-  if (event.target === modal) {
-    closeModal();
-  }
-
-});
-
-
-/* =========================================================
-   CLOCK
-========================================================= */
+/* ---------- CLOCK ---------- */
 
 function updateClock() {
 
-  const now = new Date();
+    const clock = document.getElementById("clock");
 
-  const time = now.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit"
-  });
+    const now = new Date();
 
-  const element = document.getElementById("clock");
+    const time = now.toLocaleTimeString([], {
+        hour12: false
+    });
 
-  if (element) {
-    element.textContent = time;
-  }
+    clock.textContent = time;
 }
-
 
 setInterval(updateClock, 1000);
 
 updateClock();
 
 
-/* =========================================================
-   SEARCH
-========================================================= */
+/* ---------- TOAST ---------- */
 
-function searchCity(value) {
+let toastTimer;
 
-  if (!value.trim()) {
-    return;
-  }
+function showToast(message) {
 
-  showToast(
-    `Scanning synthetic city network for "${value}"...`
-  );
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 3000);
 }
 
 
-/* =========================================================
-   MODALS
-========================================================= */
+/* ---------- MODAL ---------- */
 
-function openAbout() {
+function openModal(id) {
 
-  openModal(
-    "CITYNEXUS DIGITAL TWIN",
-    `
-      <div class="terminal">
+    document.getElementById(id).classList.add("active");
 
-        <span class="cyan">
-        > INITIALIZING CITYNEXUS CORE...
-        </span><br>
-
-        > Loading water infrastructure........ <span class="success">OK</span><br>
-        > Loading power network............... <span class="success">OK</span><br>
-        > Loading mobility network............ <span class="success">OK</span><br>
-        > Loading environmental layer......... <span class="success">OK</span><br>
-        > Loading emergency layer............. <span class="success">OK</span><br>
-        > Connecting synthetic city nodes..... <span class="success">48 NODES</span><br><br>
-
-        <span class="cyan">
-        CITYNEXUS CORE ONLINE
-        </span><br><br>
-
-        The system demonstrates how multiple urban
-        systems could be represented inside a digital
-        twin and tested through synthetic scenarios.
-
-      </div>
-    `
-  );
 }
 
 
-function openAnalytics() {
+function closeModal(id) {
 
-  openModal(
-    "Urban Analytics",
-    `
-      <div class="terminal">
+    document.getElementById(id).classList.remove("active");
 
-        <span class="cyan">
-        24-HOUR SYSTEM ANALYSIS
-        </span><br><br>
-
-        WATER NETWORK ........ 98%<br>
-        POWER GRID ........... 97%<br>
-        TRAFFIC FLOW ......... 94%<br>
-        AIR QUALITY .......... AQI 42<br>
-        EMERGENCY READY ...... 96%<br><br>
-
-        <span class="success">
-        Overall synthetic city health: 96.2%
-        </span>
-
-      </div>
-    `
-  );
 }
 
 
-function openAssistant() {
+/* ---------- INCIDENT REGISTRATION ---------- */
 
-  openModal(
-    "CITYNEXUS AI Assistant",
-    `
-      <div class="terminal">
+function registerIncident() {
 
-        <span class="cyan">
-        AI REASONING ENGINE
-        </span><br><br>
+    const title =
+        document.getElementById("incidentTitle").value.trim();
 
-        Current highest-priority anomaly:<br>
+    const location =
+        document.getElementById("incidentLocation").value.trim();
 
-        <span style="color:#ff6b83">
-        ZONE 04 — FLOOD RISK
-        </span><br><br>
-
-        Supporting signals:<br>
-
-        • Drainage pressure +31%<br>
-        • Secondary node pressure +27%<br>
-        • Heavy rainfall scenario active<br>
-        • Low-elevation overlap detected<br><br>
-
-        Recommended response:<br>
-
-        <span class="success">
-        Coordinate drainage + traffic + emergency response.
-        </span>
-
-      </div>
-    `
-  );
-}
+    const description =
+        document.getElementById("incidentDescription").value.trim();
 
 
-function openReport() {
+    if (!title || !location) {
 
-  openModal(
-    "Synthetic City Report",
-    `
-      <div class="terminal">
+        showToast("⚠ INCIDENT TITLE AND LOCATION REQUIRED");
 
-        <span class="cyan">
-        CITYNEXUS / SYSTEM REPORT
-        </span><br><br>
-
-        STATUS: OPERATIONAL<br>
-        ACTIVE NODES: 48<br>
-        SYSTEM HEALTH: 96%<br>
-        PRIORITY ALERT: ZONE 04<br>
-        RISK SCORE: 87%<br><br>
-
-        PRIMARY RECOMMENDATION:<br>
-
-        <span class="success">
-        Open drainage gates → Redirect traffic
-        → Alert emergency units
-        </span>
-
-      </div>
-    `
-  );
-}
-
-
-function openSimulation() {
-
-  openModal(
-    "Scenario Simulation Center",
-    `
-      <div class="terminal">
-
-        <span class="cyan">
-        DIGITAL TWIN SIMULATION ENGINE
-        </span><br><br>
-
-        Choose a scenario from the dashboard.<br><br>
-
-        Available scenarios:<br>
-
-        🌧 Heavy Rain<br>
-        🌡 Heatwave<br>
-        〰 Earthquake<br>
-        ⌘ Cyber Attack<br><br>
-
-        The simulation changes the synthetic
-        city state and generates a response summary.
-
-      </div>
-    `
-  );
-}
-
-
-/* =========================================================
-   AI RISK EXPLANATION
-========================================================= */
-
-function explainRisk() {
-
-  openModal(
-    "AI Reasoning — Zone 04",
-    `
-      <div class="terminal">
-
-        <span class="cyan">
-        [CITYNEXUS REASONING TRACE]
-        </span><br><br>
-
-        [01] Rainfall scenario detected<br>
-        [02] Drainage D14 pressure: +31%<br>
-        [03] Drainage D18 pressure: +27%<br>
-        [04] Low elevation overlap detected<br>
-        [05] Traffic disruption probability: +22%<br>
-        [06] Emergency demand probability: +18%<br><br>
-
-        [MODEL] Composite risk score:<br>
-
-        <span style="color:#ff667f;font-size:18px">
-        0.87 / HIGH
-        </span><br><br>
-
-        [ACTION 01] Open drainage gates<br>
-        [ACTION 02] Redirect Zone 04 traffic<br>
-        [ACTION 03] Alert nearby emergency units<br>
-        [ACTION 04] Monitor downstream nodes<br><br>
-
-        <span class="success">
-        Explanation generated successfully.
-        </span><br><br>
-
-        Note: This is synthetic demonstration data,
-        not a real-world prediction.
-
-      </div>
-    `
-  );
-}
-
-
-/* =========================================================
-   SCENARIO ENGINE
-========================================================= */
-
-function runScenario(scenario) {
-
-  const status = document.getElementById("simulationStatus");
-  const floodLabel = document.getElementById("cityFloodLabel");
-
-  status.innerHTML = `
-    <strong>SIMULATING ${scenario.toUpperCase()}...</strong><br>
-    Recalculating infrastructure relationships...
-  `;
-
-  showToast(`${scenario} simulation started`);
-
-  setTimeout(() => {
-
-    let result = "";
-    let label = "";
-
-    if (scenario === "Heavy Rain") {
-
-      result =
-        "Drainage pressure increased · Flood probability 87%";
-
-      label = "⚠ FLOOD RISK · HIGH";
-
+        return;
     }
 
-    else if (scenario === "Heatwave") {
 
-      result =
-        "Power demand increased · Grid stress 72%";
+    const feed =
+        document.getElementById("alertFeed");
 
-      label = "🌡 HEAT STRESS · HIGH";
 
-    }
+    const incident = document.createElement("div");
 
-    else if (scenario === "Earthquake") {
+    incident.className = "alert";
 
-      result =
-        "Road nodes disrupted · Emergency demand HIGH";
 
-      label = "〰 STRUCTURAL RISK · HIGH";
+    incident.innerHTML = `
 
-    }
+        <div class="alert-light red"></div>
 
-    else if (scenario === "Cyber Attack") {
+        <div>
 
-      result =
-        "Control nodes isolated · Network risk HIGH";
+            <h4>${escapeHTML(title)}</h4>
 
-      label = "⌘ NETWORK RISK · HIGH";
+            <p>
+                ${escapeHTML(location)}
+                · ${escapeHTML(description || "New city incident registered")}
+            </p>
 
-    }
+        </div>
 
-    status.innerHTML = `
-      <strong>${scenario.toUpperCase()} COMPLETE</strong><br>
-      ${result}
+        <div class="alert-time">
+            NOW
+        </div>
+
     `;
 
-    floodLabel.textContent = label;
 
-    animateCityAlert();
+    feed.prepend(incident);
 
-    showToast(`${scenario} simulation completed`);
 
-  }, 1200);
+    /* Increase incident counter */
+
+    const counter =
+        document.getElementById("incidentCount");
+
+
+    let count =
+        parseInt(counter.textContent);
+
+
+    count++;
+
+
+    counter.textContent =
+        String(count).padStart(2, "0");
+
+
+    /* Close modal */
+
+    closeModal("incidentModal");
+
+
+    /* Clear inputs */
+
+    document.getElementById("incidentTitle").value = "";
+
+    document.getElementById("incidentLocation").value = "";
+
+    document.getElementById("incidentDescription").value = "";
+
+
+    showToast("✓ INCIDENT REGISTERED INTO CITY NEXUS");
+
 }
 
 
-function startSimulation() {
+/* ---------- SAFE HTML ---------- */
 
-  runScenario("Heavy Rain");
+function escapeHTML(text) {
 
-  document
-    .querySelector(".city-card")
-    .scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
 }
 
 
-function animateCityAlert() {
+/* ---------- FIELD UNIT DISPATCH ---------- */
 
-  const label = document.getElementById("cityFloodLabel");
+function dispatchUnit() {
 
-  label.animate(
-    [
-      {
-        transform: "scale(1)",
-        boxShadow: "0 0 0 rgba(255,79,112,0)"
-      },
-      {
-        transform: "scale(1.12)",
-        boxShadow: "0 0 35px rgba(255,79,112,.45)"
-      },
-      {
-        transform: "scale(1)",
-        boxShadow: "0 0 0 rgba(255,79,112,0)"
-      }
-    ],
-    {
-      duration: 900,
-      iterations: 2
-    }
-  );
+    showToast("◈ NEXUS FIELD UNIT DISPATCH REQUEST SENT");
+
+
+    setTimeout(() => {
+
+        showToast("✓ FIELD UNIT R-21 ACKNOWLEDGED");
+
+    }, 1800);
+
+
+    setTimeout(() => {
+
+        showToast("⌁ UNIT R-21 EN ROUTE TO INCIDENT");
+
+    }, 3600);
+
 }
 
 
-/* =========================================================
-   THREE.JS 3D CITY
-========================================================= */
+/* ---------- CITY SCAN ---------- */
 
-let scene;
-let camera;
-let renderer;
-let cityGroup;
-let cityRotation = 0;
+function runCityScan() {
 
-let cameraDistance = 25;
+    showToast("⌁ STARTING FULL CITY SENSOR SCAN");
 
 
-/* INITIALIZE */
-
-function init3DCity() {
-
-  const container =
-    document.getElementById("city3d");
-
-  if (!container) {
-    return;
-  }
-
-  scene = new THREE.Scene();
-
-  scene.fog = new THREE.FogExp2(
-    0x020812,
-    0.035
-  );
+    const bars = [
+        "networkBar",
+        "coverageBar",
+        "infraBar",
+        "responseBar"
+    ];
 
 
-  /* CAMERA */
+    bars.forEach(id => {
 
-  camera = new THREE.PerspectiveCamera(
-    42,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    1000
-  );
+        const bar =
+            document.getElementById(id);
 
-  camera.position.set(
-    15,
-    15,
-    cameraDistance
-  );
-
-  camera.lookAt(0, 0, 0);
+        bar.style.width = "20%";
 
 
-  /* RENDERER */
+        setTimeout(() => {
 
-  renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true
-  });
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-  );
-
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
-
-  renderer.outputEncoding = THREE.sRGBEncoding;
-
-  container.appendChild(renderer.domElement);
+            const value =
+                Math.floor(85 + Math.random() * 14);
 
 
-  /* LIGHTS */
+            bar.style.width =
+                value + "%";
 
-  const ambient =
-    new THREE.AmbientLight(
-      0x527da5,
-      1.4
-    );
+        }, 900);
 
-  scene.add(ambient);
-
-
-  const cyanLight =
-    new THREE.PointLight(
-      0x16d9ff,
-      7,
-      55
-    );
-
-  cyanLight.position.set(
-    -8,
-    10,
-    8
-  );
-
-  scene.add(cyanLight);
-
-
-  const purpleLight =
-    new THREE.PointLight(
-      0x914dff,
-      6,
-      50
-    );
-
-  purpleLight.position.set(
-    10,
-    8,
-    -5
-  );
-
-  scene.add(purpleLight);
-
-
-  /* CITY GROUP */
-
-  cityGroup = new THREE.Group();
-
-  scene.add(cityGroup);
-
-
-  createGround();
-  createBuildings();
-  createRoads();
-  createWater();
-  createEnergyNodes();
-  createParticles();
-
-
-  /* EVENTS */
-
-  window.addEventListener(
-    "resize",
-    resize3DCity
-  );
-
-
-  container.addEventListener(
-    "pointermove",
-    handleCityPointer
-  );
-
-
-  animate3DCity();
-}
-
-
-/* =========================================================
-   GROUND
-========================================================= */
-
-function createGround() {
-
-  const geometry =
-    new THREE.PlaneGeometry(
-      38,
-      38,
-      38,
-      38
-    );
-
-  const material =
-    new THREE.MeshBasicMaterial({
-      color: 0x061522,
-      wireframe: true,
-      transparent: true,
-      opacity: .35
     });
 
-  const ground =
-    new THREE.Mesh(
-      geometry,
-      material
-    );
 
-  ground.rotation.x =
-    -Math.PI / 2;
+    setTimeout(() => {
 
-  cityGroup.add(ground);
+        showToast("✓ CITY SCAN COMPLETE — NO CRITICAL FAILURE");
 
+    }, 2200);
 
-  /* INNER PLATFORM */
-
-  const platformGeometry =
-    new THREE.CircleGeometry(
-      17,
-      64
-    );
-
-  const platformMaterial =
-    new THREE.MeshBasicMaterial({
-      color: 0x061d30,
-      transparent: true,
-      opacity: .8
-    });
-
-  const platform =
-    new THREE.Mesh(
-      platformGeometry,
-      platformMaterial
-    );
-
-  platform.rotation.x =
-    -Math.PI / 2;
-
-  platform.position.y =
-    -.08;
-
-  cityGroup.add(platform);
 }
 
 
-/* =========================================================
-   BUILDINGS
-========================================================= */
+/* ---------- LIVE TELEMETRY ---------- */
 
-function createBuildings() {
+function randomValue(min, max) {
 
-  const buildingColors = [
-    0x087da5,
-    0x0b517c,
-    0x145a87,
-    0x1d3d75,
-    0x274d92,
-    0x0d678a
-  ];
+    return Math.floor(
+        Math.random() * (max - min + 1)
+    ) + min;
+
+}
 
 
-  for (let i = 0; i < 72; i++) {
-
-    const width =
-      .45 + Math.random() * .75;
-
-    const depth =
-      .45 + Math.random() * .75;
-
-    const height =
-      .7 + Math.random() * 4.5;
+function updateTelemetry() {
 
 
-    const geometry =
-      new THREE.BoxGeometry(
-        width,
-        height,
-        depth
-      );
+    const network =
+        randomValue(95, 99);
+
+    const coverage =
+        randomValue(88, 96);
+
+    const infrastructure =
+        randomValue(82, 93);
+
+    const response =
+        randomValue(90, 97);
 
 
-    const color =
-      buildingColors[
+    document.getElementById("networkValue")
+        .textContent = network + "%";
+
+
+    document.getElementById("coverageValue")
+        .textContent = coverage + "%";
+
+
+    document.getElementById("infraValue")
+        .textContent = infrastructure + "%";
+
+
+    document.getElementById("responseValue")
+        .textContent = response + "%";
+
+
+    document.getElementById("networkBar")
+        .style.width = network + "%";
+
+
+    document.getElementById("coverageBar")
+        .style.width = coverage + "%";
+
+
+    document.getElementById("infraBar")
+        .style.width = infrastructure + "%";
+
+
+    document.getElementById("responseBar")
+        .style.width = response + "%";
+
+
+    /* City health */
+
+    const health =
         Math.floor(
-          Math.random() *
-          buildingColors.length
-        )
-      ];
+            (network +
+            coverage +
+            infrastructure +
+            response) / 4
+        );
 
 
-    const material =
-      new THREE.MeshStandardMaterial({
-        color: color,
-        emissive: color,
-        emissiveIntensity: .08,
-        metalness: .45,
-        roughness: .58
-      });
+    document.getElementById("cityHealth")
+        .textContent = health + "%";
 
-
-    const building =
-      new THREE.Mesh(
-        geometry,
-        material
-      );
-
-
-    const angle =
-      Math.random() *
-      Math.PI *
-      2;
-
-    const radius =
-      2.5 +
-      Math.random() * 14;
-
-
-    building.position.x =
-      Math.cos(angle) * radius;
-
-    building.position.z =
-      Math.sin(angle) * radius;
-
-    building.position.y =
-      height / 2;
-
-
-    building.rotation.y =
-      Math.random() * .3;
-
-
-    cityGroup.add(building);
-
-
-    /* WINDOWS */
-
-    createWindows(
-      building,
-      width,
-      height,
-      depth
-    );
-  }
-
-
-  /* CENTRAL TOWER */
-
-  createCentralTower();
 }
 
 
-/* =========================================================
-   WINDOWS
-========================================================= */
-
-function createWindows(
-  building,
-  width,
-  height,
-  depth
-) {
-
-  const rows =
-    Math.max(
-      2,
-      Math.floor(height * 1.8)
-    );
-
-  const columns = 3;
+setInterval(updateTelemetry, 4500);
 
 
-  for (let r = 0; r < rows; r++) {
+/* ---------- SENSOR COUNT ---------- */
 
-    for (let c = 0; c < columns; c++) {
+function updateSensorCount() {
 
-      const windowGeometry =
-        new THREE.PlaneGeometry(
-          .09,
-          .14
+    const sensorElement =
+        document.getElementById("sensorCount");
+
+
+    let sensors =
+        parseInt(
+            sensorElement.textContent.replace(",", "")
         );
 
-      const windowMaterial =
-        new THREE.MeshBasicMaterial({
-          color:
-            Math.random() > .25
-              ? 0x20d9ff
-              : 0x6a4cff
+
+    sensors += randomValue(-5, 12);
+
+
+    sensorElement.textContent =
+        sensors.toLocaleString();
+
+}
+
+
+setInterval(updateSensorCount, 5000);
+
+
+/* ---------- RESPONSE TIME ---------- */
+
+function updateResponseTime() {
+
+    const element =
+        document.getElementById("responseTime");
+
+
+    const minutes =
+        randomValue(3, 5);
+
+
+    const seconds =
+        randomValue(0, 59);
+
+
+    element.textContent =
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(seconds).padStart(2, "0");
+
+}
+
+
+setInterval(updateResponseTime, 7000);
+
+
+/* ---------- NAVIGATION ---------- */
+
+const navItems =
+    document.querySelectorAll(".nav-item");
+
+
+navItems.forEach(item => {
+
+    item.addEventListener("click", () => {
+
+        navItems.forEach(nav => {
+
+            nav.classList.remove("active");
+
         });
 
 
-      const window =
-        new THREE.Mesh(
-          windowGeometry,
-          windowMaterial
+        item.classList.add("active");
+
+
+        showToast(
+            "CITY NEXUS MODULE: " +
+            item.textContent.trim()
         );
 
-
-      window.position.set(
-        -width / 2 +
-          (c + 1) *
-          width /
-          (columns + 1),
-
-        -height / 2 +
-          (r + 1) *
-          height /
-          (rows + 1),
-
-        depth / 2 + .006
-      );
-
-
-      building.add(window);
-    }
-  }
-}
-
-
-/* =========================================================
-   CENTRAL TOWER
-========================================================= */
-
-function createCentralTower() {
-
-  const towerGeometry =
-    new THREE.CylinderGeometry(
-      1.2,
-      2.2,
-      8,
-      6
-    );
-
-  const towerMaterial =
-    new THREE.MeshStandardMaterial({
-      color: 0x087ca5,
-      emissive: 0x057da0,
-      emissiveIntensity: .45,
-      metalness: .75,
-      roughness: .25
     });
 
-
-  const tower =
-    new THREE.Mesh(
-      towerGeometry,
-      towerMaterial
-    );
+});
 
 
-  tower.position.y =
-    4;
+/* ---------- MAP NODE INTERACTION ---------- */
 
-  cityGroup.add(tower);
+const nodes =
+    document.querySelectorAll(".map-node");
 
 
-  /* TOWER CORE */
+nodes.forEach(node => {
 
-  const coreGeometry =
-    new THREE.CylinderGeometry(
-      .35,
-      .35,
-      10,
-      16
-    );
+    node.addEventListener("click", () => {
 
-  const coreMaterial =
-    new THREE.MeshBasicMaterial({
-      color: 0x35e7ff
+        const title =
+            node.getAttribute("title") ||
+            "City sensor node";
+
+
+        showToast("◉ NODE: " + title);
+
     });
 
-
-  const core =
-    new THREE.Mesh(
-      coreGeometry,
-      coreMaterial
-    );
-
-
-  core.position.y =
-    4.9;
-
-  cityGroup.add(core);
-
-
-  /* RINGS */
-
-  for (let i = 0; i < 3; i++) {
-
-    const ringGeometry =
-      new THREE.TorusGeometry(
-        1.5 + i * .35,
-        .025,
-        8,
-        64
-      );
-
-    const ringMaterial =
-      new THREE.MeshBasicMaterial({
-        color:
-          i % 2 === 0
-            ? 0x20d9ff
-            : 0xa65cff
-      });
-
-
-    const ring =
-      new THREE.Mesh(
-        ringGeometry,
-        ringMaterial
-      );
-
-
-    ring.rotation.x =
-      Math.PI / 2;
-
-    ring.position.y =
-      2.4 + i * 1.4;
-
-    cityGroup.add(ring);
-  }
-}
-
-
-/* =========================================================
-   ROADS
-========================================================= */
-
-function createRoads() {
-
-  const roadMaterial =
-    new THREE.MeshBasicMaterial({
-      color: 0x08263b,
-      transparent: true,
-      opacity: .95
-    });
-
-
-  for (let i = 0; i < 8; i++) {
-
-    const roadGeometry =
-      new THREE.BoxGeometry(
-        32,
-        .05,
-        .28
-      );
-
-    const road =
-      new THREE.Mesh(
-        roadGeometry,
-        roadMaterial
-      );
-
-
-    road.position.y =
-      .04;
-
-    road.rotation.y =
-      i * Math.PI / 4;
-
-    cityGroup.add(road);
-
-
-    /* ROAD LIGHT */
-
-    const lightGeometry =
-      new THREE.BoxGeometry(
-        31,
-        .025,
-        .025
-      );
-
-    const lightMaterial =
-      new THREE.MeshBasicMaterial({
-        color:
-          i % 2 === 0
-            ? 0x20d9ff
-            : 0xa65cff
-      });
-
-
-    const light =
-      new THREE.Mesh(
-        lightGeometry,
-        lightMaterial
-      );
-
-
-    light.position.y =
-      .075;
-
-    light.rotation.y =
-      i * Math.PI / 4;
-
-    cityGroup.add(light);
-  }
-}
-
-
-/* =========================================================
-   WATER
-========================================================= */
-
-function createWater() {
-
-  const waterGeometry =
-    new THREE.CircleGeometry(
-      6,
-      64
-    );
-
-  const waterMaterial =
-    new THREE.MeshBasicMaterial({
-      color: 0x087fa8,
-      transparent: true,
-      opacity: .42
-    });
-
-
-  const water =
-    new THREE.Mesh(
-      waterGeometry,
-      waterMaterial
-    );
-
-
-  water.rotation.x =
-    -Math.PI / 2;
-
-  water.position.set(
-    -7,
-    .06,
-    5
-  );
-
-
-  cityGroup.add(water);
-
-
-  /* WATER RINGS */
-
-  for (let i = 0; i < 4; i++) {
-
-    const ringGeometry =
-      new THREE.RingGeometry(
-        1.2 + i * .7,
-        1.22 + i * .7,
-        64
-      );
-
-    const ringMaterial =
-      new THREE.MeshBasicMaterial({
-        color: 0x20d9ff,
-        transparent: true,
-        opacity: .18
-      });
-
-
-    const ring =
-      new THREE.Mesh(
-        ringGeometry,
-        ringMaterial
-      );
-
-
-    ring.rotation.x =
-      -Math.PI / 2;
-
-    ring.position.set(
-      -7,
-      .08,
-      5
-    );
-
-
-    cityGroup.add(ring);
-  }
-}
-
-
-/* =========================================================
-   ENERGY NODES
-========================================================= */
-
-function createEnergyNodes() {
-
-  const positions = [
-    [-9, .25, -5],
-    [8, .25, -7],
-    [7, .25, 6],
-    [-5, .25, 9]
-  ];
-
-
-  positions.forEach(
-    ([x, y, z], index) => {
-
-      const geometry =
-        new THREE.SphereGeometry(
-          .14,
-          16,
-          16
-        );
-
-
-      const material =
-        new THREE.MeshBasicMaterial({
-          color:
-            index % 2 === 0
-              ? 0x20d9ff
-              : 0x42f5a7
-        });
-
-
-      const node =
-        new THREE.Mesh(
-          geometry,
-          material
-        );
-
-
-      node.position.set(
-        x,
-        y,
-        z
-      );
-
-
-      cityGroup.add(node);
-
-
-      /* VERTICAL BEAM */
-
-      const beamGeometry =
-        new THREE.CylinderGeometry(
-          .015,
-          .015,
-          1.8,
-          8
-        );
-
-      const beamMaterial =
-        new THREE.MeshBasicMaterial({
-          color:
-            index % 2 === 0
-              ? 0x20d9ff
-              : 0x42f5a7,
-          transparent: true,
-          opacity: .45
-        });
-
-
-      const beam =
-        new THREE.Mesh(
-          beamGeometry,
-          beamMaterial
-        );
-
-
-      beam.position.set(
-        x,
-        1,
-        z
-      );
-
-
-      cityGroup.add(beam);
-    }
-  );
-}
-
-
-/* =========================================================
-   PARTICLES
-========================================================= */
-
-function createParticles() {
-
-  const count = 600;
-
-  const positions =
-    new Float32Array(
-      count * 3
-    );
-
-
-  for (let i = 0; i < count; i++) {
-
-    positions[i * 3] =
-      (Math.random() - .5) * 40;
-
-    positions[i * 3 + 1] =
-      Math.random() * 13;
-
-    positions[i * 3 + 2] =
-      (Math.random() - .5) * 40;
-  }
-
-
-  const geometry =
-    new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(
-      positions,
-      3
-    )
-  );
-
-
-  const material =
-    new THREE.PointsMaterial({
-      color: 0x28cfff,
-      size: .035,
-      transparent: true,
-      opacity: .55
-    });
-
-
-  const particles =
-    new THREE.Points(
-      geometry,
-      material
-    );
-
-
-  scene.add(particles);
-}
-
-
-/* =========================================================
-   CAMERA
-========================================================= */
-
-function changeCamera(action) {
-
-  if (action === "zoomIn") {
-
-    cameraDistance -= 2;
-
-  }
-
-  if (action === "zoomOut") {
-
-    cameraDistance += 2;
-
-  }
-
-
-  cameraDistance =
-    Math.max(
-      15,
-      Math.min(
-        35,
-        cameraDistance
-      )
-    );
-}
-
-
-function resetCamera() {
-
-  cameraDistance = 25;
-
-  camera.position.set(
-    15,
-    15,
-    cameraDistance
-  );
-
-  camera.lookAt(
-    0,
-    0,
-    0
-  );
-}
-
-
-/* =========================================================
-   MOUSE INTERACTION
-========================================================= */
-
-let targetRotationX = 0;
-let targetRotationY = 0;
-
-
-function handleCityPointer(event) {
-
-  const rect =
-    event.currentTarget.getBoundingClientRect();
-
-
-  const x =
-    (event.clientX - rect.left) /
-    rect.width;
-
-  const y =
-    (event.clientY - rect.top) /
-    rect.height;
-
-
-  targetRotationY =
-    (x - .5) * .35;
-
-  targetRotationX =
-    (y - .5) * .18;
-}
-
-
-/* =========================================================
-   3D ANIMATION
-========================================================= */
-
-function animate3DCity() {
-
-  requestAnimationFrame(
-    animate3DCity
-  );
-
-
-  if (!cityGroup) {
-    return;
-  }
-
-
-  cityRotation += .0007;
-
-
-  cityGroup.rotation.y =
-    cityRotation +
-    targetRotationY;
-
-
-  cityGroup.rotation.x =
-    targetRotationX;
-
-
-  camera.position.z +=
-    (cameraDistance -
-      camera.position.z) *
-    .04;
-
-
-  camera.lookAt(
-    0,
-    1.5,
-    0
-  );
-
-
-  renderer.render(
-    scene,
-    camera
-  );
-}
-
-
-/* =========================================================
-   RESIZE
-========================================================= */
-
-function resize3DCity() {
-
-  const container =
-    document.getElementById(
-      "city3d"
-    );
-
-
-  if (!container || !camera || !renderer) {
-    return;
-  }
-
-
-  camera.aspect =
-    container.clientWidth /
-    container.clientHeight;
-
-
-  camera.updateProjectionMatrix();
-
-
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
-}
-
-
-/* =========================================================
-   ANALYTICS CHART
-========================================================= */
-
-function createAnalyticsChart() {
-
-  const canvas =
-    document.getElementById(
-      "analyticsChart"
-    );
-
-  const ctx =
-    canvas.getContext("2d");
-
-
-  function draw() {
-
-    const width =
-      canvas.clientWidth;
-
-    const height =
-      canvas.clientHeight;
-
-    const ratio =
-      window.devicePixelRatio || 1;
-
-
-    canvas.width =
-      width * ratio;
-
-    canvas.height =
-      height * ratio;
-
-
-    ctx.setTransform(
-      ratio,
-      0,
-      0,
-      ratio,
-      0,
-      0
-    );
-
-
-    ctx.clearRect(
-      0,
-      0,
-      width,
-      height
-    );
-
-
-    /* GRID */
-
-    ctx.strokeStyle =
-      "rgba(85,150,190,.10)";
-
-    ctx.lineWidth = 1;
-
-
-    for (
-      let y = 15;
-      y < height;
-      y += 30
-    ) {
-
-      ctx.beginPath();
-
-      ctx.moveTo(
-        0,
-        y
-      );
-
-      ctx.lineTo(
-        width,
-        y
-      );
-
-      ctx.stroke();
+});
+
+
+/* ---------- AUTOMATIC INCIDENT FEED ---------- */
+
+const automaticAlerts = [
+
+    {
+        title: "Smart lighting anomaly",
+        text: "Sector 03 reports abnormal energy consumption.",
+        type: "yellow"
+    },
+
+    {
+        title: "Road surface sensor activated",
+        text: "Infrastructure monitoring node detected vibration.",
+        type: "red"
+    },
+
+    {
+        title: "Water network telemetry updated",
+        text: "Flow analysis completed successfully.",
+        type: ""
+    },
+
+    {
+        title: "Air quality monitoring synchronized",
+        text: "Environmental sensor network operating normally.",
+        type: ""
     }
 
+];
 
-    /* DATA */
 
-    const datasets = [
+function addAutomaticAlert() {
 
-      {
-        color: "#20d9ff",
-        values: [
-          45, 51, 48, 64,
-          72, 67, 80, 74,
-          82, 78, 87, 83
-        ]
-      },
+    const feed =
+        document.getElementById("alertFeed");
 
-      {
-        color: "#a65cff",
-        values: [
-          72, 65, 69, 55,
-          60, 51, 47, 58,
-          53, 61, 55, 50
-        ]
-      },
 
-      {
-        color: "#42f5a7",
-        values: [
-          32, 40, 46, 42,
-          51, 57, 53, 62,
-          59, 66, 64, 72
-        ]
-      }
+    const data =
+        automaticAlerts[
+            Math.floor(
+                Math.random() *
+                automaticAlerts.length
+            )
+        ];
 
+
+    const alert =
+        document.createElement("div");
+
+
+    alert.className = "alert";
+
+
+    alert.innerHTML = `
+
+        <div class="alert-light ${data.type}"></div>
+
+        <div>
+
+            <h4>${data.title}</h4>
+
+            <p>${data.text}</p>
+
+        </div>
+
+        <div class="alert-time">
+            NOW
+        </div>
+
+    `;
+
+
+    feed.prepend(alert);
+
+
+    /* Keep feed manageable */
+
+    while (feed.children.length > 7) {
+
+        feed.removeChild(
+            feed.lastElementChild
+        );
+
+    }
+
+}
+
+
+setInterval(addAutomaticAlert, 12000);
+
+
+/* ---------- KEYBOARD ESCAPE ---------- */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        document
+            .querySelectorAll(".modal.active")
+            .forEach(modal => {
+
+                modal.classList.remove("active");
+
+            });
+
+    }
+
+});
+
+
+/* ---------- INITIAL SYSTEM MESSAGE ---------- */
+
+setTimeout(() => {
+
+    showToast("CITY NEXUS // SYSTEM READY");
+
+}, 1000);
+
+
+/* ---------- RANDOM UNIT STATUS ---------- */
+
+setInterval(() => {
+
+    const states = [
+        "ACTIVE",
+        "PATROLLING",
+        "ONLINE",
+        "RETURNING"
     ];
 
 
-    datasets.forEach(
-      data => {
-
-        ctx.beginPath();
-
-        ctx.strokeStyle =
-          data.color;
-
-        ctx.lineWidth = 2;
-
-        data.values.forEach(
-          (value, index) => {
-
-            const x =
-              6 +
-              index *
-              (width - 12) /
-              (data.values.length - 1);
-
-            const y =
-              height -
-              12 -
-              value *
-              (height - 30) /
-              100;
+    const units =
+        document.querySelectorAll(".unit-state");
 
 
-            if (index === 0) {
-
-              ctx.moveTo(
-                x,
-                y
-              );
-
-            } else {
-
-              ctx.lineTo(
-                x,
-                y
-              );
-            }
-          }
-        );
+    if (!units.length) return;
 
 
-        ctx.stroke();
-      }
-    );
+    const randomUnit =
+        units[
+            Math.floor(
+                Math.random() * units.length
+            )
+        ];
 
 
-    /* X LABELS */
+    randomUnit.textContent =
+        states[
+            Math.floor(
+                Math.random() * states.length
+            )
+        ];
 
-    ctx.fillStyle =
-      "#526b83";
-
-    ctx.font =
-      "8px Inter";
-
-
-    const labels = [
-      "00",
-      "04",
-      "08",
-      "12",
-      "16",
-      "20",
-      "24"
-    ];
-
-
-    labels.forEach(
-      (label, index) => {
-
-        const x =
-          index *
-          (width - 12) /
-          (labels.length - 1);
-
-        ctx.fillText(
-          label,
-          x,
-          height - 1
-        );
-      }
-    );
-  }
-
-
-  window.addEventListener(
-    "resize",
-    draw
-  );
-
-
-  draw();
-}
-
-
-/* =========================================================
-   START EVERYTHING
-========================================================= */
-
-document.addEventListener(
-  "DOMContentLoaded",
-  () => {
-
-    init3DCity();
-
-    createAnalyticsChart();
-
-  }
-);
-
-    
-     
-  
-    
-
-      
-  
-
-
+}, 8000);
