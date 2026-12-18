@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CITYNEXUS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{font-family:Inter,Arial,sans-serif}body{background:#01061c;color:#e0f2fe}
+.card{border-radius:14px;border:1px solid #2563eb55;background:linear-gradient(160deg,#0a1a3f,#020617);box-shadow:0 0 14px #2563eb33,inset 0 0 20px #0ea5e911}
+.nav a{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:0 20px 20px 0;color:#cbd5e1;font-size:12.5px;cursor:pointer;margin-right:8px}
+.nav a.active{background:linear-gradient(90deg,#2563eb,#38bdf8);color:white;box-shadow:0 0 18px #2563eb}
+.nav a:hover{background:#1e3a8a;color:white}
+.pill{position:absolute;background:#020617e6;border:1px solid #334155;padding:5px 9px;border-radius:9px;font-size:10.5px;line-height:1.15;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #000}
+.bar{height:6px;background:#1e293b;border-radius:99px;flex:1}.bar div{height:6px;border-radius:99px}
+.btn{border:1px solid #2563eb88;border-radius:11px;padding:9px 12px;width:100%;text-align:left;font-size:12.5px;background:#0a1a3f88;cursor:pointer}.btn:hover{background:#1e3a8a}
+.city{border:1px solid #334155;padding:5px 14px;border-radius:7px;font-size:11.5px;background:#0f172a}.city.active{background:#2563eb;border-color:#38bdf8}
+.sim{border:1px solid #2563eb66;border-radius:11px;padding:9px 2px;cursor:pointer;background:linear-gradient(180deg,#172554,#020617)}.sim.active{border-color:#38bdf8;box-shadow:0 0 12px #0ea5e9}
+.wave{width:100%;height:22px;margin-top:2px}
+</style></head>
+<body class="flex min-h-screen" style="background:radial-gradient(800px 400px at 20% 0%,#1d4ed833,transparent),radial-gradient(800px 400px at 90% 100%,#7c3aed22,transparent),#01061c">
+
+<!-- SIDEBAR -->
+<aside class="w-[148px] shrink-0 pt-3 border-r border-blue-900/60 hidden md:flex flex-col bg-[#020b2b]/90">
+<div class="text-center px-2"><div class="text-4xl leading-none">🏙️</div><h1 class="font-black tracking-wider text-[17px] mt-1">CITYNEXUS</h1><p class="text-[8.5px] text-slate-300">Smart City. Smarter Tomorrow.</p></div>
+<nav class="nav mt-7 space-y-1" id="nav">
+<a class="active"><i class="fa fa-home w-4"></i>Dashboard</a>
+<a><i class="fa fa-play w-4"></i>Simulation</a>
+<a><i class="fa fa-chart-column w-4"></i>Analytics</a>
+<a><i class="fa fa-robot w-4"></i>AI Assistant</a>
+<a><i class="fa fa-file-lines w-4"></i>Reports</a>
+<a><i class="fa fa-square-poll-vertical w-4"></i>Results</a>
+<a><i class="fa fa-location-dot w-4"></i>Zones</a>
+<a><i class="fa fa-wand-magic-sparkles w-4"></i>AI Assistant</a>
+<a><i class="fa fa-triangle-exclamation w-4"></i>Complaints</a>
+<a><i class="fa fa-gear w-4"></i>Settings</a></nav>
+<div class="mt-auto text-center px-3 pb-4">
+<img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400" class="w-[92px] h-[92px] rounded-full object-cover mx-auto border border-cyan-400 shadow-[0_0_25px_#2563eb]">
+<p class="text-[11px] leading-snug mt-3">Building a<br>Smarter, Safer &<br>Greener Tomorrow</p>
+<svg viewBox="0 0 120 30" class="w-full mt-2"><path d="M0 20 Q30 0 60 18 T120 8" fill="none" stroke="#38bdf8" stroke-width="2"/></svg>
+</div></aside>
+
+<main class="flex-1 p-3 space-y-2.5 min-w-0">
+<!-- TOPBAR -->
+<header class="flex items-center gap-4">
+<div class="flex-1 max-w-[560px] relative"><i class="fa fa-search absolute left-4 top-2.5 text-slate-300 text-sm"></i>
+<input placeholder="Search zones, infrastructure..." class="w-full bg-[#0a1736] border border-blue-800/70 rounded-full py-2 pl-11 pr-4 text-[13px] outline-none"></div>
+<div class="ml-auto flex items-center gap-3 text-[12px] whitespace-nowrap">
+<span><span class="text-green-400">●</span> Live</span><span class="text-slate-500">|</span><span id="clock">Mon, Dec 18, 2026 | 19:46:27</span>
+<span class="w-7 h-7 rounded-full bg-gradient-to-br from-purple-400 to-blue-500 grid place-items-center">👤</span><b class="font-medium">Sayandeep Maiti ⌄</b></div>
+</header>
+
+<!-- 5 KPI -->
+<section class="grid grid-cols-5 gap-2.5">
+<div class="card p-3 !border-cyan-500/70 bg-gradient-to-br from-blue-950 to-slate-950"><div class="flex gap-3"><span class="text-4xl">💧</span><div><p class="text-[12px] leading-tight">Water Network<br>Health</p><h2 class="text-[22px] font-bold text-cyan-300" data-kpi>98%</h2></div></div><svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 18 Q40 28 80 16 T160 14 T200 20" fill="none" stroke="#22d3ee" stroke-width="2"/></svg></div>
+<div class="card p-3 !border-yellow-600/60"><div class="flex gap-3"><span class="text-4xl">⚡</span><div><p class="text-[12px]">Power Supply</p><h2 class="text-[22px] font-bold text-yellow-300" data-kpi>97%</h2></div></div><svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 18 Q40 28 80 16 T160 14 T200 20" fill="none" stroke="#facc15" stroke-width="2"/></svg></div>
+<div class="card p-3 !border-green-600/60"><div class="flex gap-3"><span class="text-4xl">🚗</span><div><p class="text-[12px]">Traffic Flow</p><h2 class="text-[22px] font-bold text-green-300" data-kpi>94%</h2></div></div><svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 18 Q40 28 80 16 T160 14 T200 20" fill="none" stroke="#4ade80" stroke-width="2"/></svg></div>
+<div class="card p-3 !border-purple-500/70"><div class="flex gap-3"><span class="text-4xl">🍃</span><div><p class="text-[12px]">Air Quality</p><h2 class="text-[22px] font-bold text-purple-300 leading-none">Good</h2><small class="text-[11px]">AQI: 42</small></div></div><svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 18 Q40 28 80 16 T160 14 T200 20" fill="none" stroke="#c084fc" stroke-width="2"/></svg></div>
+<div class="card p-3 !border-red-500/70"><div class="flex gap-3"><span class="text-4xl">🛡️</span><div><p class="text-[12px]">Emergency Ready</p><h2 class="text-[22px] font-bold text-red-400">96%</h2></div></div><svg class="wave" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 18 Q40 28 80 16 T160 14 T200 20" fill="none" stroke="#f87171" stroke-width="2"/></svg></div>
+</section>
+
+<!-- MAP + ALERT -->
+<section class="grid grid-cols-4 gap-2.5">
+<div class="card col-span-3 overflow-hidden !rounded-2xl">
+<div class="flex justify-between items-center px-3 py-2"><b class="text-[13px]"><span class="text-cyan-300">📍</span> Live City Overview</b>
+<div class="text-[11px] flex overflow-hidden rounded-md border border-blue-800"><button class="px-4 py-1 bg-slate-900">2D</button><button class="px-4 py-1 bg-blue-600">3D</button></div></div>
+<div class="relative">
+<img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600" class="w-full h-[268px] object-cover" style="filter:saturate(1.8) hue-rotate(12deg) brightness(.95)">
+<div class="absolute inset-0 bg-blue-900/20"></div>
+<span class="pill left-[31%] top-9"><span class="text-lg">💧</span><span>Water<br><b class="text-cyan-300">Healthy</b></span></span>
+<span class="pill right-[29%] top-7"><span class="text-lg">🍃</span><span>Air Quality<br><b class="text-green-300">Good</b></span></span>
+<span class="pill right-7 top-[104px] !border-red-500"><span class="text-lg">⚠️</span><span>Flood Risk<br><b class="text-red-400">Moderate</b></span></span>
+<span class="pill left-[21%] bottom-16 !border-purple-400"><span class="text-lg">🚌</span><span>Traffic<br><b class="text-purple-300">Smooth</b></span></span>
+<span class="pill right-[36%] bottom-11"><span class="text-lg">⚡</span><span>Power<br><b class="text-yellow-300">Stable</b></span></span>
+<div class="absolute left-3 bottom-7 flex flex-col gap-1.5"><button class="bg-black/80 border border-slate-600 w-8 h-8 rounded-md text-lg">+</button><button class="bg-black/80 border border-slate-600 w-8 h-8 rounded-md text-lg">−</button><button class="bg-black/80 border border-slate-600 w-8 h-8 rounded-md">◎</button></div>
+</div></div>
+
+<div class="card p-3.5 !border-red-500/80" style="background:linear-gradient(180deg,#450a0acc,#1a0510)">
+<h3 class="font-bold text-[14px]"><span class="text-red-400">⚠️</span> AI ALERT</h3>
+<h4 id="alertTitle" class="font-bold text-[15px] leading-snug mt-2">Flood Risk Detected<br>in Zone 4</h4>
+<div class="text-[12px] space-y-2.5 mt-3">
+<p>Risk Level <span class="float-right bg-red-600 px-3 py-0.5 rounded-full text-[11px]">High</span></p>
+<p>Cause:<br><span id="cause">Heavy Rainfall</span></p>
+<p>Affected Area:<br>Zone 4</p>
+<p>Est. Impact:<br>~ 12.00 PM</p></div>
+<button onclick="alert('Zone 4: Pumps activated, hospitals notified')" class="w-full bg-gradient-to-r from-red-700 to-red-500 rounded-full py-2 mt-3 text-[12.5px] font-semibold">View Details →</button>
+<p class="text-[11px] font-semibold mt-3">Recommended Actions:</p>
+<ul class="text-[11px] space-y-1 mt-1"><li>✅ Check nearby drains</li><li>✅ Monitor water levels</li><li>✅ Alert nearby hospitals</li></ul>
+</div>
+</section>
+
+<!-- MIDDLE -->
+<section class="grid grid-cols-4 gap-2.5">
+<div class="card p-3"><div class="flex justify-between"><b class="text-[13px]">📊 City Analytics</b><span class="text-[11px] text-slate-300">Last 24h ⌄</span></div>
+<div class="flex justify-center gap-5 text-[11px] mt-1"><span><span class="text-cyan-300">●</span> Water</span><span><span class="text-yellow-300">●</span> Power</span></div>
+<canvas id="chart" height="105"></canvas></div>
+
+<div class="card p-3"><b class="text-[13px]">🧊 Run Simulation</b>
+<div class="grid grid-cols-4 gap-2 text-center text-[10px] my-3">
+<div class="sim active" data-s="rain"><div class="text-2xl">💧</div>Heavy Rain</div>
+<div class="sim" data-s="heat"><div class="text-2xl">🌡️</div>Heatwave</div>
+<div class="sim" data-s="quake"><div class="text-2xl">🌊</div>Earthquake</div>
+<div class="sim" data-s="attack"><div class="text-2xl">🛡️</div>Cycle Attack</div></div>
+<button id="runSim" class="w-full py-2.5 rounded-[10px] bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 font-semibold text-[13px] shadow-[0_0_18px_#2563eb]">▶&nbsp; Start Simulation</button>
+<p id="simResult" class="text-[11px] text-center mt-1 text-cyan-200"></p></div>
+
+<div class="card p-3"><b class="text-[13px]">📡 Infrastructure Status</b><div id="infra" class="space-y-[9px] mt-3 text-[11.5px]"></div></div>
+
+<div class="card p-3 !border-green-700/70" style="background:linear-gradient(160deg,#052e22,#020617)">
+<b class="text-[13px] text-green-200">🌿 Green Impact</b>
+<div class="flex items-center gap-3 mt-1"><span class="text-[64px] leading-none">🌳</span>
+<div class="text-[11.5px] space-y-2.5"><p>CO₂ Reduced<br><b>12.5 tons</b> <span class="text-green-400">▲+12%</span></p>
+<p>Trees Planted<br><b>4,121</b> <span class="text-green-400">▲+15%</span></p></div></div>
+<div class="flex items-center gap-2 mt-1"><div class="h-2.5 flex-1 bg-slate-800 rounded-full"><div class="h-2.5 bg-gradient-to-r from-green-500 to-lime-300 rounded-full" style="width:88%"></div></div><span>🍃</span></div></div>
+</section>
+
+<!-- BOTTOM -->
+<section class="grid grid-cols-3 gap-2.5">
+<div class="card p-3.5"><b class="text-[13px]">🌐 Live City Data (Real-time)</b>
+<div class="flex gap-2 my-2.5 flex-wrap">
+<button class="city active" data-lat="22.57" data-lon="88.36">Kolkata</button>
+<button class="city" data-lat="22.03" data-lon="88.06">Haldia</button>
+<button class="city" data-lat="22.30" data-lon="87.92">Tamluk</button>
+<button class="city" data-lat="22.65" data-lon="88.45">Other Zones</button></div>
+<table class="w-full text-[12px]"><thead><tr class="text-left border-b border-blue-900"><th class="py-1 font-medium">Time</th><th class="font-medium">Temp</th><th class="font-medium">Rain Chance</th></tr></thead>
+<tbody id="weather"><tr><td class="py-1">19:00</td><td>18.8 °C</td><td>0%</td></tr></tbody></table>
+<p class="text-[10.5px] text-slate-300 mt-2">ⓘ Source: Open-Meteo | Updated in real-time</p></div>
+
+<div class="card p-3.5"><b class="text-[13px]">🤖 AI Assistant <small class="font-normal">(demo)</small></b>
+<div class="flex items-end gap-2 mt-1"><span class="text-[76px] leading-none">🤖</span>
+<p id="aiText" class="bg-[#12224d] border border-blue-800 rounded-2xl rounded-bl-sm p-3 text-[12.5px] flex-1 mb-3">Hello! How can I help<br>you today?</p></div>
+<div class="grid grid-cols-2 gap-2 text-[12px] -mt-1">
+<button class="btn !rounded-full !text-center" onclick="ask('traffic')">Check traffic</button>
+<button class="btn !rounded-full !text-center" onclick="ask('water')">Water status</button>
+<button class="btn !rounded-full !text-center" onclick="ask('report')">Report issue</button>
+<button class="btn !rounded-full !text-center" onclick="ask('tips')">City tips</button></div></div>
+
+<div class="card p-3.5 space-y-2.5"><b class="text-[13px]">⚡ Quick Actions</b>
+<button class="btn" onclick="downloadReport()">⬇️&nbsp; Download City Report</button>
+<button class="btn !border-red-500/70" onclick="reportProblem()">⛔&nbsp; Report a Problem</button>
+<button class="btn" onclick="window.open('https://www.google.com/maps/search/Kolkata')">📍&nbsp; View Map</button>
+<button class="btn !border-green-500/70" onclick="alert('Emergency: 112 | Fire: 101 | Ambulance: 102')">📞&nbsp; Contact Authorities</button></div>
+</section>
+
+<div class="pt-1">
+<svg viewBox="0 0 1200 42" class="w-full h-9"><path d="M0 36 Q200 6 420 30 T900 24 T1200 30" fill="none" stroke="#2563eb" stroke-width="2"/><g fill="none" stroke="#38bdf8"><path d="M520 36V18h10v18M545 36V10h12v26M575 36V20h10v16M605 36V14h12v22M635 36V22h10v14M665 36V12h12v24"/></g></svg>
+<p class="text-center text-[11px] -mt-1">CITYNEXUS&nbsp; v2.0 &nbsp;|&nbsp; Smarter City, Better Life</p></div>
+</main>
+
+<script>
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).replace(',',' |'),1000);
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=()=>{document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active')});
+let infraData=[['Water Supply',98,'#22d3ee'],['Power Grid',97,'#facc15'],['Road Network',94,'#4ade80'],['Healthcare',96,'#c084fc'],['Public Transport',93,'#38bdf8']];
+function drawInfra(){document.getElementById('infra').innerHTML=infraData.map(x=>`<div class="flex items-center gap-2"><span class="w-[104px]">${x[0]}</span><span class="bar"><div style="width:${x[1]}%;background:${x[2]}"></div></span><b class="w-8 text-right">${x[1]}%</b></div>`).join('')}drawInfra();
+new Chart(document.getElementById('chart'),{type:'line',data:{labels:['00h',[STRIPPED]
+let scenario='rain';document.querySelectorAll('.sim').forEach(s=>s.onclick=()=>{document.querySelectorAll('.sim').forEach(x=>x.classList.remove('active'));s.classList.add('active');scenario=s.dataset.s});
+document.getElementById('runSim').onclick=()=>{let e={rain:[82,91,68,'Flood Risk Detected<br>in Zone 4','Heavy Rainfall'],heat:[76,84,88,'Heatwave Alert<br>in Zone 2','High Temperature 42°C'],quake:[65,58,45,'Earthquake Impact<br>in Zone 1','Seismic Activity 5.6'],attack:[94,62,90,'Cycle Attack on<br>Power Grid','Grid Intrusion Detected']}[scenario];infraData[0][1]=e[0];infraData[1][1]=e[1];infraData[2][1]=e[2];drawInfra();document.querySelectorAll('[data-kpi]').forEach((k,i)=>k.textContent=e[i]+'%');document.getElementById('alertTitle').innerHTML=e[3];document.getElementById('cause').textContent=e[4];document.getElementById('simResult').textContent='⚠️ Simulation complete';};
+async function loadWeather(lat,lon){let w=document.getElementById('weather');try{let d=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability&forecast_days=2&timezone=Asia%2FKolkata`)).json();let h=new Date().getHours();w.innerHTML=d.hourly.time.slice(h,h+8).map((t,i)=>`<tr class="border-b border-blue-950/70"><td class="py-[3px]">${t.slice(11,16)}</td><td>${d.hourly.temperature_2m[h+i]} °C</td><td>${d.hourly.precipitation_probability[h+i]||0}%</td></tr>`).join('')}catch(e){}}
+document.querySelectorAll('.city').forEach(b=>b.onclick=()=>{document.querySelectorAll('.city').forEach(x=>x.classList.remove('active'));b.classList.add('active');loadWeather(b.dataset.lat,b.dataset.lon)});loadWeather(22.57,88.36);
+function ask(t){document.getElementById('aiText').textContent={traffic:'🚗 Traffic 94% Smooth, congestion near Zone 4',water:'💧 Water 98% healthy, no leakage',report:'⛔ Click Report a Problem in Quick Actions',tips:'🌱 AQI 42 Good, use public transport today'}[t]}
+function reportProblem(){let p=prompt('Describe problem & zone:');if(p)alert('✅ Complaint Registered\nTicket: CNX'+Math.floor(Math.random()*90000+10000)+'\n'+p)}
+function downloadReport(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['CITYNEXUS Report\nWater 98% Power 97% Traffic 94% AQI 42']));a.download='CITYNEXUS-Report.txt';a.click()}
+</script>
+</body></html>
