@@ -1,1444 +1,521 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>CITY NEXUS — Urban Intelligence Command</title>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --bg: #030712;
-      --panel: rgba(9, 18, 35, 0.82);
-      --panel2: rgba(13, 27, 48, 0.75);
-      --line: rgba(86, 196, 255, 0.16);
-      --cyan: #43d9ff;
-      --blue: #4f7cff;
-      --green: #3dffb0;
-      --yellow: #ffd166;
-      --red: #ff5577;
-      --text: #e9f7ff;
-      --muted: #7590a8;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: Inter, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 80% 10%, rgba(41, 132, 255, 0.13), transparent 30%),
-        radial-gradient(circle at 10% 90%, rgba(0, 255, 204, 0.07), transparent 30%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(80, 180, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(80, 180, 255, 0.025) 1px, transparent 1px);
-      background-size: 40px 40px;
-      z-index: -1;
-    }
-
-    /* ================= TOP BAR ================= */
-
-    .topbar {
-      height: 72px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
-      background: rgba(3, 7, 18, 0.86);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .brand-orb {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      position: relative;
-      background: radial-gradient(circle at 35% 30%, #a8f4ff, #168dff 35%, #07162e 70%);
-      box-shadow:
-        0 0 20px rgba(67, 217, 255, 0.5),
-        inset 0 0 12px rgba(255,255,255,.25);
-      animation: pulseOrb 3s infinite;
-    }
-
-    .brand-orb::after {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border: 1px solid rgba(255,255,255,.6);
-      border-radius: 50%;
-    }
-
-    @keyframes pulseOrb {
-      50% {
-        transform: scale(1.08);
-        box-shadow: 0 0 35px rgba(67,217,255,.8);
-      }
-    }
-
-    .brand h1 {
-      font-size: 17px;
-      letter-spacing: 3px;
-    }
-
-    .brand span {
-      display: block;
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 2px;
-      margin-top: 3px;
-    }
-
-    .system-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--green);
-      letter-spacing: 1px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 15px var(--green);
-    }
-
-    /* ================= LAYOUT ================= */
-
-    .layout {
-      display: grid;
-      grid-template-columns: 235px 1fr;
-      min-height: calc(100vh - 72px);
-    }
-
-    /* ================= SIDEBAR ================= */
-
-    .sidebar {
-      border-right: 1px solid var(--line);
-      padding: 25px 15px;
-      background: rgba(4, 11, 24, 0.7);
-    }
-
-    .nav-title {
-      color: #4c657b;
-      font-size: 9px;
-      letter-spacing: 2px;
-      padding: 0 12px 12px;
-    }
-
-    .nav-item {
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #7690a7;
-      padding: 12px;
-      margin-bottom: 5px;
-      border-radius: 10px;
-      text-align: left;
-      cursor: pointer;
-      transition: .25s;
-      font-size: 12px;
-    }
-
-    .nav-item:hover,
-    .nav-item.active {
-      color: var(--cyan);
-      background: rgba(67,217,255,.07);
-      border-color: rgba(67,217,255,.15);
-      transform: translateX(3px);
-    }
-
-    .city-mini {
-      margin-top: 35px;
-      padding: 15px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: linear-gradient(145deg, rgba(20,43,70,.5), rgba(5,12,25,.6));
-    }
-
-    .city-mini small {
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 1px;
-    }
-
-    .city-mini strong {
-      display: block;
-      margin-top: 8px;
-      font-size: 23px;
-      color: var(--cyan);
-    }
-
-    /* ================= MAIN ================= */
-
-    main {
-      padding: 28px;
-      max-width: 1700px;
-      width: 100%;
-      margin: auto;
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      min-height: 260px;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 32px;
-      background:
-        radial-gradient(circle at 80% 50%, rgba(50,130,255,.16), transparent 32%),
-        linear-gradient(135deg, rgba(9,27,51,.9), rgba(3,10,23,.9));
-      box-shadow: 0 25px 80px rgba(0,0,0,.25);
-    }
-
-    .hero-grid {
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: 50%;
-      height: 100%;
-      background:
-        linear-gradient(rgba(67,217,255,.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(67,217,255,.08) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: linear-gradient(to left, black, transparent);
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 650px;
-    }
-
-    .eyebrow {
-      color: var(--cyan);
-      font-size: 10px;
-      letter-spacing: 3px;
-      margin-bottom: 15px;
-    }
-
-    .hero h2 {
-      font-size: clamp(30px, 4vw, 56px);
-      line-height: 1;
-      letter-spacing: -2px;
-      margin-bottom: 18px;
-    }
-
-    .hero h2 span {
-      color: var(--cyan);
-      text-shadow: 0 0 25px rgba(67,217,255,.3);
-    }
-
-    .hero p {
-      max-width: 570px;
-      color: #829db5;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 25px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      font-family: inherit;
-    }
-
-    .action-btn {
-      padding: 11px 17px;
-      border-radius: 9px;
-      border: 1px solid rgba(67,217,255,.3);
-      background: rgba(67,217,255,.08);
-      color: var(--cyan);
-      cursor: pointer;
-      transition: .25s;
-      font-size: 11px;
-      letter-spacing: .5px;
-    }
-
-    .action-btn:hover {
-      background: rgba(67,217,255,.18);
-      box-shadow: 0 0 20px rgba(67,217,255,.12);
-      transform: translateY(-2px);
-    }
-
-    .action-btn.primary {
-      background: var(--cyan);
-      color: #021018;
-      font-weight: 700;
-    }
-
-    /* ================= ROBOT ================= */
-
-    .robot {
-      position: absolute;
-      right: 9%;
-      bottom: 25px;
-      width: 170px;
-      height: 170px;
-      perspective: 800px;
-      animation: robotFloat 4s ease-in-out infinite;
-    }
-
-    @keyframes robotFloat {
-      50% {
-        transform: translateY(-10px) rotateY(6deg);
-      }
-    }
-
-    .robot-core {
-      position: absolute;
-      width: 105px;
-      height: 115px;
-      left: 35px;
-      top: 30px;
-      border: 2px solid rgba(67,217,255,.55);
-      border-radius: 24px 24px 32px 32px;
-      background: linear-gradient(145deg, #183d58, #071421);
-      box-shadow:
-        inset 0 0 30px rgba(67,217,255,.12),
-        0 0 35px rgba(67,217,255,.12);
-      transform: rotateX(8deg) rotateY(-12deg);
-    }
-
-    .robot-eye {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      top: 28px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 16px var(--cyan);
-    }
-
-    .robot-eye.left {
-      left: 25px;
-    }
-
-    .robot-eye.right {
-      right: 25px;
-    }
-
-    .robot-line {
-      position: absolute;
-      width: 45px;
-      height: 3px;
-      left: 29px;
-      bottom: 25px;
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
-
-    .robot-ring {
-      position: absolute;
-      inset: -20px;
-      border: 1px solid rgba(67,217,255,.18);
-      border-radius: 50%;
-      animation: rotate 10s linear infinite;
-    }
-
-    @keyframes rotate {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    /* ================= METRICS ================= */
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .metric {
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      padding: 18px;
-      background: var(--panel);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .metric::after {
-      content: "";
-      position: absolute;
-      width: 70px;
-      height: 70px;
-      right: -30px;
-      top: -30px;
-      background: rgba(67,217,255,.1);
-      border-radius: 50%;
-      filter: blur(15px);
-    }
-
-    .metric-label {
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 1.5px;
-    }
-
-    .metric-value {
-      font-size: 29px;
-      margin-top: 8px;
-      font-weight: 700;
-    }
-
-    .metric-value.cyan {
-      color: var(--cyan);
-    }
-
-    .metric-value.green {
-      color: var(--green);
-    }
-
-    .metric-value.yellow {
-      color: var(--yellow);
-    }
-
-    .metric-value.red {
-      color: var(--red);
-    }
-
-    /* ================= GRID ================= */
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1.4fr .8fr;
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      overflow: hidden;
-    }
-
-    .panel-header {
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .panel-title {
-      font-size: 11px;
-      letter-spacing: 1.5px;
-    }
-
-    .panel-status {
-      font-size: 9px;
-      color: var(--green);
-    }
-
-    /* ================= CITY MAP ================= */
-
-    .city-map {
-      height: 390px;
-      position: relative;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg, transparent 48%, rgba(67,217,255,.05) 49%, transparent 50%),
-        linear-gradient(0deg, transparent 48%, rgba(67,217,255,.05) 49%, transparent 50%),
-        #06111f;
-      background-size: 90px 90px;
-    }
-
-    .road {
-      position: absolute;
-      background: rgba(83,118,145,.18);
-    }
-
-    .road.horizontal {
-      height: 9px;
-      left: 0;
-      right: 0;
-    }
-
-    .road.vertical {
-      width: 9px;
-      top: 0;
-      bottom: 0;
-    }
-
-    .road.r1 { top: 27%; transform: rotate(-7deg); }
-    .road.r2 { top: 63%; transform: rotate(5deg); }
-    .road.v1 { left: 28%; transform: rotate(9deg); }
-    .road.v2 { left: 68%; transform: rotate(-6deg); }
-
-    .map-node {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 20px var(--cyan);
-      cursor: pointer;
-    }
-
-    .map-node::after {
-      content: "";
-      position: absolute;
-      inset: -9px;
-      border: 1px solid rgba(67,217,255,.3);
-      border-radius: 50%;
-      animation: ping 2s infinite;
-    }
-
-    @keyframes ping {
-      100% {
-        transform: scale(2);
-        opacity: 0;
-      }
-    }
-
-    .node-red {
-      background: var(--red);
-      box-shadow: 0 0 20px var(--red);
-    }
-
-    .node-yellow {
-      background: var(--yellow);
-      box-shadow: 0 0 20px var(--yellow);
-    }
-
-    .map-label {
-      position: absolute;
-      padding: 5px 8px;
-      background: rgba(3,10,20,.8);
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      font-size: 8px;
-      color: #94b4ca;
-      pointer-events: none;
-    }
-
-    .map-center {
-      position: absolute;
-      left: 48%;
-      top: 48%;
-      width: 60px;
-      height: 60px;
-      border: 1px solid rgba(67,217,255,.3);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-      font-size: 8px;
-      letter-spacing: 1px;
-    }
-
-    /* ================= ALERTS ================= */
-
-    .alerts {
-      max-height: 390px;
-      overflow-y: auto;
-    }
-
-    .alert {
-      display: grid;
-      grid-template-columns: 10px 1fr auto;
-      gap: 12px;
-      padding: 15px 17px;
-      border-bottom: 1px solid rgba(86,196,255,.08);
-      align-items: start;
-    }
-
-    .alert-light {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-top: 4px;
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
-
-    .alert-light.red {
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red);
-    }
-
-    .alert-light.yellow {
-      background: var(--yellow);
-      box-shadow: 0 0 10px var(--yellow);
-    }
-
-    .alert h4 {
-      font-size: 11px;
-      margin-bottom: 5px;
-    }
-
-    .alert p {
-      font-size: 9px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .alert-time {
-      font-size: 8px;
-      color: #50687c;
-    }
-
-    /* ================= LOWER GRID ================= */
-
-    .lower-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    .units,
-    .telemetry {
-      padding: 17px;
-    }
-
-    .unit {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid rgba(86,196,255,.08);
-    }
-
-    .unit-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--line);
-      background: rgba(67,217,255,.05);
-      color: var(--cyan);
-      font-size: 17px;
-    }
-
-    .unit-info {
-      flex: 1;
-    }
-
-    .unit-info strong {
-      display: block;
-      font-size: 11px;
-    }
-
-    .unit-info span {
-      font-size: 9px;
-      color: var(--muted);
-    }
-
-    .unit-state {
-      font-size: 8px;
-      color: var(--green);
-      border: 1px solid rgba(61,255,176,.2);
-      padding: 4px 7px;
-      border-radius: 20px;
-    }
-
-    .telemetry-row {
-      margin-bottom: 18px;
-    }
-
-    .telemetry-top {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 7px;
-      font-size: 9px;
-    }
-
-    .telemetry-top span:first-child {
-      color: var(--muted);
-    }
-
-    .telemetry-bar {
-      height: 5px;
-      background: rgba(255,255,255,.05);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .telemetry-fill {
-      height: 100%;
-      width: 70%;
-      background: linear-gradient(90deg, var(--blue), var(--cyan));
-      box-shadow: 0 0 10px rgba(67,217,255,.4);
-      transition: width .7s ease;
-    }
-
-    /* ================= MODAL ================= */
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      display: none;
-      place-items: center;
-      padding: 20px;
-      background: rgba(0,0,0,.7);
-      backdrop-filter: blur(10px);
-    }
-
-    .modal.active {
-      display: grid;
-    }
-
-    .modal-box {
-      width: min(500px, 100%);
-      padding: 25px;
-      border-radius: 18px;
-      border: 1px solid rgba(67,217,255,.25);
-      background: #071321;
-      box-shadow: 0 30px 100px rgba(0,0,0,.6);
-    }
-
-    .modal-box h3 {
-      margin-bottom: 20px;
-      color: var(--cyan);
-      letter-spacing: 1px;
-    }
-
-    .input {
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: #030a14;
-      color: white;
-      outline: none;
-    }
-
-    textarea.input {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    /* ================= TOAST ================= */
-
-    .toast {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      padding: 14px 18px;
-      border: 1px solid rgba(67,217,255,.3);
-      border-radius: 10px;
-      background: rgba(5,16,29,.95);
-      color: var(--cyan);
-      font-size: 11px;
-      transform: translateY(100px);
-      opacity: 0;
-      transition: .35s;
-      z-index: 600;
-    }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    /* ================= FOOTER ================= */
-
-    footer {
-      margin-top: 20px;
-      padding: 20px 5px;
-      color: #42596d;
-      font-size: 9px;
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-    }
-
-    /* ================= MOBILE ================= */
-
-    @media(max-width: 1000px) {
-
-      .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .sidebar {
-        display: none;
-      }
-
-      .metrics {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .dashboard-grid,
-      .lower-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .robot {
-        right: 3%;
-        opacity: .55;
-      }
-    }
-
-    @media(max-width: 600px) {
-
-      .topbar {
-        height: 62px;
-        padding: 0 15px;
-      }
-
-      .brand h1 {
-        font-size: 14px;
-      }
-
-      .brand span {
-        font-size: 7px;
-      }
-
-      .system-status {
-        font-size: 8px;
-      }
-
-      main {
-        padding: 14px;
-      }
-
-      .hero {
-        min-height: 400px;
-        padding: 23px;
-      }
-
-      .hero h2 {
-        font-size: 35px;
-      }
-
-      .hero p {
-        font-size: 12px;
-      }
-
-      .robot {
-        right: 50%;
-        transform: translateX(50%) scale(.8);
-        bottom: 0;
-        opacity: .65;
-      }
-
-      .metrics {
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-      }
-
-      .metric {
-        padding: 13px;
-      }
-
-      .metric-value {
-        font-size: 22px;
-      }
-
-      .city-map {
-        height: 300px;
-      }
-
-      .panel-header {
-        padding: 13px;
-      }
-
-      footer {
-        flex-direction: column;
-      }
-    }
-
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CITY NEXUS — Future City Intelligence</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#020611;--cyan:#43e7ff;--blue:#547cff;--green:#49ffb0;
+--red:#ff496f;--orange:#ff9d45;--yellow:#ffe066;
+--text:#ecfaff;--muted:#7691a9;
+}
+html{scroll-behavior:smooth}
+body{
+font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);
+background:
+radial-gradient(circle at 50% -10%,rgba(35,145,255,.18),transparent 35%),
+radial-gradient(circle at 100% 60%,rgba(0,255,220,.06),transparent 30%),
+var(--bg);
+overflow-x:hidden;
+}
+body:before{
+content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+background-image:linear-gradient(rgba(70,200,255,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(70,200,255,.04) 1px,transparent 1px);
+background-size:42px 42px;z-index:-1;
+}
+
+/* TOP */
+.top{
+height:72px;position:sticky;top:0;z-index:1000;
+display:flex;justify-content:space-between;align-items:center;
+padding:0 28px;background:rgba(2,6,17,.82);
+backdrop-filter:blur(18px);border-bottom:1px solid rgba(67,231,255,.15)
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-core{
+width:39px;height:39px;border-radius:50%;
+background:radial-gradient(circle,#dfffff 0 5%,#36ddff 22%,#1250a0 45%,#020b19 70%);
+box-shadow:0 0 28px #29dfff;position:relative
+}
+.logo-core:after{
+content:"";position:absolute;inset:7px;border:1px solid #b9f7ff;border-radius:50%
+}
+.logo h1{font-size:18px;letter-spacing:4px}
+.logo small{display:block;color:#63839c;font-size:8px;letter-spacing:2px;margin-top:3px}
+.online{font-size:10px;color:var(--green);display:flex;gap:8px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green)}
+
+/* MAIN */
+main{max-width:1600px;margin:auto;padding:25px}
+.hero{
+position:relative;min-height:300px;border:1px solid rgba(67,231,255,.16);
+border-radius:25px;overflow:hidden;padding:38px;
+background:linear-gradient(125deg,rgba(7,28,51,.94),rgba(2,9,20,.94));
+}
+.hero:after{
+content:"";position:absolute;width:550px;height:550px;right:-170px;top:-280px;
+border:1px solid rgba(67,231,255,.1);border-radius:50%;
+box-shadow:0 0 0 70px rgba(67,231,255,.025),0 0 0 140px rgba(67,231,255,.018)
+}
+.hero-content{position:relative;z-index:5;max-width:650px}
+.tag{font-size:9px;color:var(--cyan);letter-spacing:4px;margin-bottom:16px}
+.hero h2{font-size:clamp(34px,5vw,65px);line-height:.98;letter-spacing:-3px}
+.hero h2 span{color:var(--cyan);text-shadow:0 0 30px rgba(67,231,255,.45)}
+.hero p{margin-top:20px;color:#7f9aaf;line-height:1.7;font-size:13px;max-width:570px}
+.buttons{display:flex;gap:9px;margin-top:23px;flex-wrap:wrap}
+.btn{
+padding:11px 15px;border-radius:9px;border:1px solid rgba(67,231,255,.25);
+background:rgba(67,231,255,.06);color:var(--cyan);cursor:pointer;font-size:10px;
+transition:.25s
+}
+.btn:hover{transform:translateY(-2px);background:rgba(67,231,255,.16);box-shadow:0 0 22px rgba(67,231,255,.12)}
+.primary{background:var(--cyan);color:#021019;font-weight:800}
+
+/* CITY */
+.city-section{margin-top:20px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px}
+.section-head h3{font-size:13px;letter-spacing:2px}
+.section-head p{font-size:9px;color:var(--muted)}
+.city{
+height:610px;position:relative;overflow:hidden;border-radius:25px;
+border:1px solid rgba(67,231,255,.18);
+background:
+radial-gradient(circle at 50% 50%,rgba(34,104,160,.16),transparent 35%),
+linear-gradient(140deg,#06182b,#020914 75%);
+box-shadow:inset 0 0 100px rgba(0,120,255,.06),0 25px 80px rgba(0,0,0,.3);
+}
+
+/* CITY GRID */
+.grid{
+position:absolute;inset:-20%;
+background:
+linear-gradient(rgba(58,185,235,.11) 1px,transparent 1px),
+linear-gradient(90deg,rgba(58,185,235,.11) 1px,transparent 1px);
+background-size:65px 65px;
+transform:perspective(600px) rotateX(58deg) scale(1.5);
+transform-origin:center;
+opacity:.45
+}
+.road{position:absolute;background:#102a3d;border:1px solid rgba(90,195,230,.12);box-shadow:0 0 15px rgba(30,150,220,.08)}
+.r1{width:120%;height:20px;top:39%;left:-10%;transform:rotate(-10deg)}
+.r2{width:120%;height:15px;top:65%;left:-10%;transform:rotate(8deg)}
+.r3{height:120%;width:18px;left:37%;top:-10%;transform:rotate(8deg)}
+.r4{height:120%;width:14px;left:68%;top:-10%;transform:rotate(-9deg)}
+.road:after{
+content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(67,231,255,.25)
+}
+
+/* BUILDINGS */
+.building{
+position:absolute;background:linear-gradient(145deg,#173d55,#071521);
+border:1px solid rgba(75,207,255,.25);
+box-shadow:8px 12px 25px rgba(0,0,0,.5),inset 0 0 18px rgba(67,231,255,.06);
+transform:skewY(-2deg);
+}
+.building:after{
+content:"";position:absolute;inset:8px;
+background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(80,220,255,.18) 10px 11px);
+opacity:.55
+}
+.b1{width:85px;height:145px;left:10%;top:16%}
+.b2{width:110px;height:190px;left:25%;top:8%}
+.b3{width:65px;height:120px;left:45%;top:12%}
+.b4{width:95px;height:160px;right:22%;top:10%}
+.b5{width:70px;height:135px;right:7%;top:23%}
+.b6{width:125px;height:75px;left:10%;bottom:17%}
+.b7{width:90px;height:110px;right:10%;bottom:19%}
+.b8{width:110px;height:65px;left:40%;bottom:9%}
+
+/* CORE */
+.core{
+position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
+width:135px;height:135px;border-radius:50%;
+display:grid;place-items:center;text-align:center;
+border:1px solid rgba(67,231,255,.65);
+background:radial-gradient(circle,rgba(67,231,255,.25),rgba(4,20,34,.9) 55%);
+box-shadow:0 0 40px rgba(67,231,255,.3),inset 0 0 35px rgba(67,231,255,.18);
+z-index:10
+}
+.core:before,.core:after{
+content:"";position:absolute;border-radius:50%;border:1px solid rgba(67,231,255,.22);
+inset:-23px;animation:spin 8s linear infinite
+}
+.core:after{inset:-43px;animation-direction:reverse;animation-duration:13s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.core strong{font-size:13px;letter-spacing:3px;color:var(--cyan)}
+.core small{display:block;font-size:7px;color:#8bb8ce;margin-top:5px}
+
+/* ROBOTS */
+.robot{
+position:absolute;width:45px;height:45px;border:1px solid var(--cyan);
+background:linear-gradient(145deg,#214d62,#07141f);
+border-radius:12px;z-index:20;
+box-shadow:0 0 20px rgba(67,231,255,.4);
+animation:robotMove 7s linear infinite
+}
+.robot:before{
+content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+background:var(--cyan);box-shadow:22px 0 var(--cyan),0 0 12px var(--cyan);
+left:8px;top:13px
+}
+.robot:after{
+content:"";position:absolute;width:24px;height:2px;background:var(--cyan);
+left:10px;bottom:9px
+}
+.robot.one{left:14%;top:47%}
+.robot.two{right:14%;top:55%;animation-delay:2s;animation-duration:9s}
+.robot.three{left:43%;bottom:13%;animation-delay:4s;animation-duration:11s}
+@keyframes robotMove{
+0%{transform:translate(0,0)}
+25%{transform:translate(80px,-35px)}
+50%{transform:translate(130px,25px)}
+75%{transform:translate(40px,55px)}
+100%{transform:translate(0,0)}
+}
+
+/* DRONE */
+.drone{
+position:absolute;width:58px;height:30px;z-index:25;animation:droneFlight 10s linear infinite
+}
+.drone-body{width:28px;height:18px;background:#b8eaff;border-radius:6px;margin:auto;box-shadow:0 0 16px #43e7ff}
+.drone-arm{position:absolute;top:7px;width:58px;height:2px;background:#5b8193}
+.rotor{position:absolute;width:17px;height:17px;border:1px solid #63dfff;border-radius:50%;top:0}
+.rotor.a{left:0}.rotor.b{right:0}
+@keyframes droneFlight{
+0%{left:5%;top:12%}
+50%{left:72%;top:20%}
+100%{left:5%;top:12%}
+}
+
+/* DISASTER MARKERS */
+.marker{
+position:absolute;width:39px;height:39px;border-radius:50%;
+display:grid;place-items:center;font-size:16px;z-index:30;
+background:rgba(4,12,22,.9);border:1px solid currentColor;
+box-shadow:0 0 20px currentColor;animation:pulse 2s infinite
+}
+.marker span{
+position:absolute;top:42px;white-space:nowrap;font-size:7px;
+color:#a3c1d2;letter-spacing:1px
+}
+.fire{color:var(--red);left:77%;top:37%}
+.flood{color:#36bfff;left:15%;top:69%}
+.storm{color:var(--yellow);right:13%;top:69%}
+.power{color:#ffd23d;left:33%;top:28%}
+.accident{color:#ff914d;left:57%;top:73%}
+.leak{color:#38e8ff;right:31%;top:27%}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 35px currentColor}}
+
+/* SCANNER */
+.scanner{
+position:absolute;width:220px;height:220px;border-radius:50%;
+border:1px solid rgba(67,231,255,.15);left:50%;top:48%;
+transform:translate(-50%,-50%);z-index:5
+}
+.scanner:after{
+content:"";position:absolute;width:50%;height:1px;left:50%;top:50%;
+transform-origin:left;background:linear-gradient(90deg,var(--cyan),transparent);
+animation:scan 3s linear infinite
+}
+@keyframes scan{to{transform:rotate(360deg)}}
+
+/* CITY HUD */
+.hud{
+position:absolute;z-index:50;padding:11px 13px;border:1px solid rgba(67,231,255,.18);
+background:rgba(2,10,20,.76);backdrop-filter:blur(8px);border-radius:9px;
+font-size:8px;color:#88aabd;letter-spacing:1px
+}
+.hud strong{display:block;color:var(--cyan);font-size:15px;margin-top:4px}
+.h1{left:18px;top:18px}.h2{right:18px;top:18px}.h3{left:18px;bottom:18px}.h4{right:18px;bottom:18px}
+
+/* DISASTER CARDS */
+.disasters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.disaster{
+height:175px;position:relative;overflow:hidden;border-radius:17px;
+border:1px solid rgba(255,255,255,.09);cursor:pointer;
+background:#071321;transition:.3s
+}
+.disaster:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+.disaster img{width:100%;height:100%;object-fit:cover;opacity:.58;transition:.4s}
+.disaster:hover img{opacity:.8;transform:scale(1.08)}
+.disaster:after{
+content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(1,5,12,.92))
+}
+.disaster-info{position:absolute;z-index:2;bottom:14px;left:14px}
+.disaster-info b{font-size:13px}.disaster-info span{display:block;color:#87a4b9;font-size:8px;margin-top:4px}
+
+/* PANELS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:20px}
+.stat{padding:17px;border:1px solid rgba(67,231,255,.13);background:rgba(8,18,32,.75);border-radius:14px}
+.stat small{font-size:8px;color:var(--muted);letter-spacing:1px}
+.stat b{display:block;font-size:27px;margin-top:7px}
+.c{color:var(--cyan)}.g{color:var(--green)}.r{color:var(--red)}.y{color:var(--yellow)}
+
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.panel{border:1px solid rgba(67,231,255,.13);background:rgba(7,17,30,.78);border-radius:18px;overflow:hidden}
+.panel-head{padding:15px 17px;border-bottom:1px solid rgba(67,231,255,.1);font-size:10px;letter-spacing:2px;color:var(--cyan)}
+.rows{padding:5px 17px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(67,231,255,.06)}
+.icon{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(67,231,255,.15);color:var(--cyan)}
+.row-main{flex:1}.row-main b{display:block;font-size:10px}.row-main small{color:var(--muted);font-size:8px}
+.state{font-size:7px;color:var(--green);border:1px solid rgba(73,255,176,.2);padding:4px 7px;border-radius:20px}
+
+footer{padding:25px 4px;color:#496174;font-size:8px;display:flex;justify-content:space-between}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);display:none;place-items:center;z-index:2000;padding:20px}
+.modal.show{display:grid}
+.modal-box{width:min(480px,100%);background:#071321;border:1px solid rgba(67,231,255,.25);border-radius:18px;padding:25px}
+.modal-box h3{color:var(--cyan);margin-bottom:17px}
+input,textarea{width:100%;background:#020914;color:white;border:1px solid rgba(67,231,255,.15);border-radius:8px;padding:12px;margin-bottom:10px;outline:none}
+textarea{min-height:90px;resize:vertical}
+.modal-actions{text-align:right}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+.disasters{grid-template-columns:repeat(2,1fr)}
+.stats{grid-template-columns:repeat(2,1fr)}
+.bottom{grid-template-columns:1fr}
+.city{height:540px}
+}
+@media(max-width:600px){
+.top{height:62px;padding:0 14px}.logo h1{font-size:14px;letter-spacing:3px}.logo small{font-size:6px}.online{font-size:7px}
+main{padding:12px}
+.hero{padding:25px;min-height:410px}.hero h2{font-size:39px}.hero p{font-size:11px}
+.city{height:480px;border-radius:18px}
+.grid{background-size:45px 45px}
+.building{transform:scale(.65)}
+.core{width:95px;height:95px}.core:before{inset:-15px}.core:after{inset:-28px}
+.scanner{width:150px;height:150px}
+.marker{width:31px;height:31px;font-size:13px}.marker span{font-size:6px;top:34px}
+.hud{padding:8px;font-size:6px}.hud strong{font-size:12px}
+.disasters{grid-template-columns:1fr 1fr;gap:8px}.disaster{height:135px}.disaster-info{left:9px;bottom:9px}.disaster-info b{font-size:10px}
+.stats{gap:8px}.stat{padding:13px}.stat b{font-size:20px}
+footer{flex-direction:column;gap:8px}
+.r1{top:38%}.r2{top:65%}
+}
+@media(max-width:380px){
+.disasters{grid-template-columns:1fr}.disaster{height:160px}
+.hero h2{font-size:34px}
+}
+</style>
 </head>
 
 <body>
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-
-    <div class="brand">
-      <div class="brand-orb"></div>
-
-      <div>
-        <h1>CITY NEXUS</h1>
-        <span>URBAN INTELLIGENCE NETWORK</span>
-      </div>
-    </div>
-
-    <div class="system-status">
-      <div class="status-dot"></div>
-      NEXUS ONLINE
-      <span id="clock">--:--:--</span>
-    </div>
-
-  </header>
-
-
-  <div class="layout">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-      <div class="nav-title">COMMAND MODULES</div>
-
-      <button class="nav-item active">◈ Command Center</button>
-      <button class="nav-item">⌁ City Grid</button>
-      <button class="nav-item">◉ Incident Intelligence</button>
-      <button class="nav-item">◇ Field Robotics</button>
-      <button class="nav-item">⌁ Infrastructure</button>
-      <button class="nav-item">▣ Sensor Network</button>
-
-      <div class="city-mini">
-        <small>CITY HEALTH INDEX</small>
-        <strong id="cityHealth">94%</strong>
-        <small>OPTIMAL URBAN CONDITION</small>
-      </div>
-
-    </aside>
-
-
-    <!-- MAIN -->
-    <main>
-
-      <!-- HERO -->
-      <section class="hero">
-
-        <div class="hero-grid"></div>
-
-        <div class="hero-content">
-
-          <div class="eyebrow">
-            CITY NEXUS // COMMAND PROTOCOL
-          </div>
-
-          <h2>
-            One intelligence layer for the
-            <span>entire city.</span>
-          </h2>
-
-          <p>
-            CITY NEXUS connects urban sensors, incident intelligence,
-            infrastructure telemetry and autonomous field units into one
-            real-time operational environment.
-          </p>
-
-          <div class="hero-actions">
-
-            <button
-              class="action-btn primary"
-              onclick="openModal('incidentModal')">
-              + REGISTER INCIDENT
-            </button>
-
-            <button
-              class="action-btn"
-              onclick="dispatchUnit()">
-              ◈ DISPATCH FIELD UNIT
-            </button>
-
-            <button
-              class="action-btn"
-              onclick="runCityScan()">
-              ⌁ RUN CITY SCAN
-            </button>
-
-          </div>
-
-        </div>
-
-
-        <!-- ROBOT -->
-        <div class="robot">
-
-          <div class="robot-ring"></div>
-
-          <div class="robot-core">
-
-            <div class="robot-eye left"></div>
-            <div class="robot-eye right"></div>
-
-            <div class="robot-line"></div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- METRICS -->
-      <section class="metrics">
-
-        <div class="metric">
-          <div class="metric-label">ACTIVE INCIDENTS</div>
-          <div class="metric-value red" id="incidentCount">07</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">CONNECTED SENSORS</div>
-          <div class="metric-value cyan" id="sensorCount">12,482</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">FIELD UNITS</div>
-          <div class="metric-value green" id="unitCount">18</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">AVG RESPONSE</div>
-          <div class="metric-value yellow" id="responseTime">04:28</div>
-        </div>
-
-      </section>
-
-
-      <!-- MAP + ALERTS -->
-      <section class="dashboard-grid">
-
-        <!-- MAP -->
-        <div class="panel">
-
-          <div class="panel-header">
-
-            <div class="panel-title">
-              LIVE CITY GRID
-            </div>
-
-            <div class="panel-status">
-              ● LIVE TELEMETRY
-            </div>
-
-          </div>
-
-          <div class="city-map">
-
-            <div class="road horizontal r1"></div>
-            <div class="road horizontal r2"></div>
-
-            <div class="road vertical v1"></div>
-            <div class="road vertical v2"></div>
-
-            <div
-              class="map-node"
-              style="left:22%;top:30%;"
-              title="Water sensor cluster">
-            </div>
-
-            <div
-              class="map-node node-red"
-              style="left:67%;top:24%;"
-              title="Traffic incident">
-            </div>
-
-            <div
-              class="map-node node-yellow"
-              style="left:38%;top:66%;"
-              title="Infrastructure alert">
-            </div>
-
-            <div
-              class="map-node"
-              style="left:75%;top:69%;"
-              title="Environmental sensor">
-            </div>
-
-            <div class="map-center">
-              NEXUS<br>CORE
-            </div>
-
-            <div class="map-label" style="left:14%;top:19%;">
-              WATER GRID
-            </div>
-
-            <div class="map-label" style="left:70%;top:15%;">
-              TRAFFIC NODE
-            </div>
-
-            <div class="map-label" style="left:30%;top:75%;">
-              POWER ZONE
-            </div>
-
-            <div class="map-label" style="left:72%;top:77%;">
-              SENSOR HUB
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <!-- ALERTS -->
-        <div class="panel">
-
-          <div class="panel-header">
-
-            <div class="panel-title">
-              INCIDENT INTELLIGENCE
-            </div>
-
-            <div class="panel-status">
-              AUTO ANALYSIS
-            </div>
-
-          </div>
-
-          <div class="alerts" id="alertFeed">
-
-            <div class="alert">
-
-              <div class="alert-light red"></div>
-
-              <div>
-                <h4>Traffic obstruction detected</h4>
-                <p>
-                  AI priority score: 87/100 · Main arterial route
-                </p>
-              </div>
-
-              <div class="alert-time">NOW</div>
-
-            </div>
-
-
-            <div class="alert">
-
-              <div class="alert-light yellow"></div>
-
-              <div>
-                <h4>Water pressure anomaly</h4>
-                <p>
-                  Sensor cluster W-042 reports abnormal flow.
-                </p>
-              </div>
-
-              <div class="alert-time">02m</div>
-
-            </div>
-
-
-            <div class="alert">
-
-              <div class="alert-light"></div>
-
-              <div>
-                <h4>Air quality sensor synchronized</h4>
-                <p>
-                  Sector 7 telemetry successfully received.
-                </p>
-              </div>
-
-              <div class="alert-time">05m</div>
-
-            </div>
-
-
-            <div class="alert">
-
-              <div class="alert-light yellow"></div>
-
-              <div>
-                <h4>Street infrastructure scan</h4>
-                <p>
-                  Field unit R-07 completed automated inspection.
-                </p>
-              </div>
-
-              <div class="alert-time">09m</div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- LOWER -->
-      <section class="lower-grid">
-
-        <!-- FIELD ROBOTS -->
-        <div class="panel">
-
-          <div class="panel-header">
-
-            <div class="panel-title">
-              AUTONOMOUS FIELD UNITS
-            </div>
-
-            <div class="panel-status">
-              18 ONLINE
-            </div>
-
-          </div>
-
-          <div class="units">
-
-            <div class="unit">
-
-              <div class="unit-icon">◈</div>
-
-              <div class="unit-info">
-                <strong>NEXUS-R01</strong>
-                <span>Road inspection · Sector 04</span>
-              </div>
-
-              <div class="unit-state">ACTIVE</div>
-
-            </div>
-
-
-            <div class="unit">
-
-              <div class="unit-icon">⬡</div>
-
-              <div class="unit-info">
-                <strong>NEXUS-D07</strong>
-                <span>Infrastructure scan · Sector 11</span>
-              </div>
-
-              <div class="unit-state">PATROLLING</div>
-
-            </div>
-
-
-            <div class="unit">
-
-              <div class="unit-icon">◎</div>
-
-              <div class="unit-info">
-                <strong>NEXUS-S12</strong>
-                <span>Environmental sensing · Sector 08</span>
-              </div>
-
-              <div class="unit-state">ONLINE</div>
-
-            </div>
-
-
-            <div class="unit">
-
-              <div class="unit-icon">◇</div>
-
-              <div class="unit-info">
-                <strong>NEXUS-R18</strong>
-                <span>Water network inspection</span>
-              </div>
-
-              <div class="unit-state">RETURNING</div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-
-        <!-- TELEMETRY -->
-        <div class="panel">
-
-          <div class="panel-header">
-
-            <div class="panel-title">
-              CITY TELEMETRY
-            </div>
-
-            <div class="panel-status">
-              STREAMING
-            </div>
-
-          </div>
-
-          <div class="telemetry">
-
-            <div class="telemetry-row">
-
-              <div class="telemetry-top">
-                <span>Network Stability</span>
-                <span id="networkValue">98%</span>
-              </div>
-
-              <div class="telemetry-bar">
-                <div
-                  class="telemetry-fill"
-                  id="networkBar"
-                  style="width:98%">
-                </div>
-              </div>
-
-            </div>
-
-
-            <div class="telemetry-row">
-
-              <div class="telemetry-top">
-                <span>Sensor Coverage</span>
-                <span id="coverageValue">91%</span>
-              </div>
-
-              <div class="telemetry-bar">
-                <div
-                  class="telemetry-fill"
-                  id="coverageBar"
-                  style="width:91%">
-                </div>
-              </div>
-
-            </div>
-
-
-            <div class="telemetry-row">
-
-              <div class="telemetry-top">
-                <span>Infrastructure Health</span>
-                <span id="infraValue">87%</span>
-              </div>
-
-              <div class="telemetry-bar">
-                <div
-                  class="telemetry-fill"
-                  id="infraBar"
-                  style="width:87%">
-                </div>
-              </div>
-
-            </div>
-
-
-            <div class="telemetry-row">
-
-              <div class="telemetry-top">
-                <span>Response Readiness</span>
-                <span id="responseValue">94%</span>
-              </div>
-
-              <div class="telemetry-bar">
-                <div
-                  class="telemetry-fill"
-                  id="responseBar"
-                  style="width:94%">
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <footer>
-
-        <span>
-          CITY NEXUS // URBAN INTELLIGENCE NETWORK
-        </span>
-
-        <span>
-          SIMULATION MODE · FIELD DATA NOT REAL
-        </span>
-
-      </footer>
-
-    </main>
-
-  </div>
-
-
-  <!-- INCIDENT MODAL -->
-
-  <div class="modal" id="incidentModal">
-
-    <div class="modal-box">
-
-      <h3>REGISTER CITY INCIDENT</h3>
-
-      <input
-        id="incidentTitle"
-        class="input"
-        placeholder="Incident title"
-      />
-
-      <input
-        id="incidentLocation"
-        class="input"
-        placeholder="Location / sector"
-      />
-
-      <textarea
-        id="incidentDescription"
-        class="input"
-        placeholder="Describe the situation..."
-      ></textarea>
-
-      <div class="modal-actions">
-
-        <button
-          class="action-btn"
-          onclick="closeModal('incidentModal')">
-          CANCEL
-        </button>
-
-        <button
-          class="action-btn primary"
-          onclick="registerIncident()">
-          REGISTER
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <div class="toast" id="toast">
-    CITY NEXUS SYSTEM
-  </div>
-
-
-  <script src="script.js"></script>
-
+<header class="top">
+<div class="logo">
+<div class="logo-core"></div>
+<div>
+<h1>CITY NEXUS</h1>
+<small>URBAN INTELLIGENCE NETWORK</small>
+</div>
+</div>
+<div class="online"><i class="dot"></i> NEXUS ONLINE <span id="clock"></span></div>
+</header>
+
+<main>
+
+<section class="hero">
+<div class="hero-content">
+<div class="tag">CITY NEXUS // FUTURE CITY COMMAND</div>
+<h2>See the city.<br><span>Understand everything.</span></h2>
+<p>
+A futuristic urban intelligence platform connecting city infrastructure,
+disaster detection, environmental sensors, autonomous robots and emergency
+response into one visual command layer.
+</p>
+<div class="buttons">
+<button class="btn primary" onclick="scanCity()">◉ START CITY SCAN</button>
+<button class="btn" onclick="openIncident()">＋ REPORT INCIDENT</button>
+<button class="btn" onclick="deployRobot()">🤖 DEPLOY ROBOT</button>
+</div>
+</div>
+</section>
+
+<section class="city-section">
+<div class="section-head">
+<div>
+<h3>◈ LIVE 3D CITY INTELLIGENCE</h3>
+<p>Interactive urban simulation · sensors · robots · disaster monitoring</p>
+</div>
+<p>● LIVE GRID</p>
+</div>
+
+<div class="city">
+
+<div class="grid"></div>
+
+<div class="road r1"></div>
+<div class="road r2"></div>
+<div class="road r3"></div>
+<div class="road r4"></div>
+
+<div class="building b1"></div>
+<div class="building b2"></div>
+<div class="building b3"></div>
+<div class="building b4"></div>
+<div class="building b5"></div>
+<div class="building b6"></div>
+<div class="building b7"></div>
+<div class="building b8"></div>
+
+<div class="scanner"></div>
+
+<div class="core">
+<div>
+<strong>NEXUS</strong>
+<small>AI CITY CORE</small>
+</div>
+</div>
+
+<div class="robot one"></div>
+<div class="robot two"></div>
+<div class="robot three"></div>
+
+<div class="drone">
+<div class="drone-arm"></div>
+<div class="rotor a"></div>
+<div class="rotor b"></div>
+<div class="drone-body"></div>
+</div>
+
+<div class="marker fire">🔥<span>FIRE ALERT</span></div>
+<div class="marker flood">🌊<span>FLOOD ZONE</span></div>
+<div class="marker storm">🌪️<span>STORM</span></div>
+<div class="marker power">⚡<span>POWER FAULT</span></div>
+<div class="marker accident">🚧<span>ROAD INCIDENT</span></div>
+<div class="marker leak">💧<span>WATER LEAK</span></div>
+
+<div class="hud h1">CITY HEALTH<strong id="health">94%</strong></div>
+<div class="hud h2">CONNECTED NODES<strong id="nodes">12,482</strong></div>
+<div class="hud h3">AUTONOMOUS UNITS<strong>18 ONLINE</strong></div>
+<div class="hud h4">AI RESPONSE<strong>04:28</strong></div>
+
+</div>
+</section>
+
+<section class="disasters">
+
+<div class="disaster">
+<img src="https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=900&q=80">
+<div class="disaster-info"><b>🌊 FLOOD INTELLIGENCE</b><span>Water-level monitoring & route analysis</span></div>
+</div>
+
+<div class="disaster">
+<img src="https://images.unsplash.com/photo-1515091943-9d5c0ad475af?auto=format&fit=crop&w=900&q=80">
+<div class="disaster-info"><b>🔥 FIRE RESPONSE</b><span>Smoke detection & response coordination</span></div>
+</div>
+
+<div class="disaster">
+<img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=900&q=80">
+<div class="disaster-info"><b>🌪️ STORM MONITOR</b><span>Weather intelligence & urban risk zones</span></div>
+</div>
+
+<div class="disaster">
+<img src="https://images.unsplash.com/photo-1533130061792-64b345e4a833?auto=format&fit=crop&w=900&q=80">
+<div class="disaster-info"><b>🚧 URBAN INCIDENT</b><span>Road hazards & field response</span></div>
+</div>
+
+</section>
+
+<section class="stats">
+<div class="stat"><small>ACTIVE INCIDENTS</small><b class="r" id="incidents">07</b></div>
+<div class="stat"><small>CONNECTED SENSORS</small><b class="c" id="sensor">12,482</b></div>
+<div class="stat"><small>FIELD ROBOTS</small><b class="g">18</b></div>
+<div class="stat"><small>CITY READINESS</small><b class="y" id="ready">94%</b></div>
+</section>
+
+<section class="bottom">
+
+<div class="panel">
+<div class="panel-head">🤖 AUTONOMOUS FIELD ROBOTICS</div>
+<div class="rows">
+
+<div class="row">
+<div class="icon">◈</div>
+<div class="row-main"><b>NEXUS-R01</b><small>Road inspection · Sector 04</small></div>
+<div class="state">ACTIVE</div>
+</div>
+
+<div class="row">
+<div class="icon">⬡</div>
+<div class="row-main"><b>NEXUS-D07</b><small>Infrastructure drone · Sector 11</small></div>
+<div class="state">FLYING</div>
+</div>
+
+<div class="row">
+<div class="icon">◎</div>
+<div class="row-main"><b>NEXUS-S12</b><small>Environmental sensor robot</small></div>
+<div class="state">ONLINE</div>
+</div>
+
+<div class="row">
+<div class="icon">◇</div>
+<div class="row-main"><b>NEXUS-R18</b><small>Water network inspection</small></div>
+<div class="state">PATROL</div>
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-head">⌁ CITY SENSOR INTELLIGENCE</div>
+<div class="rows">
+
+<div class="row">
+<div class="icon">💧</div>
+<div class="row-main"><b>WATER NETWORK</b><small>Pressure & leakage telemetry</small></div>
+<div class="state">98%</div>
+</div>
+
+<div class="row">
+<div class="icon">⚡</div>
+<div class="row-main"><b>POWER GRID</b><small>Infrastructure stability</small></div>
+<div class="state">96%</div>
+</div>
+
+<div class="row">
+<div class="icon">🌫️</div>
+<div class="row-main"><b>AIR QUALITY</b><small>Environmental monitoring</small></div>
+<div class="state">91%</div>
+</div>
+
+<div class="row">
+<div class="icon">🚦</div>
+<div class="row-main"><b>TRAFFIC NETWORK</b><small>Mobility intelligence</small></div>
+<div class="state">94%</div>
+</div>
+
+</div>
+</div>
+
+</section>
+
+<footer>
+<span>CITY NEXUS // URBAN INTELLIGENCE NETWORK</span>
+<span>FUTURE CITY SIMULATION · DEMONSTRATION MODE</span>
+</footer>
+
+</main>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h3>REGISTER CITY INCIDENT</h3>
+<input id="title" placeholder="Incident title">
+<input id="location" placeholder="Location / sector">
+<textarea id="description" placeholder="Describe the incident..."></textarea>
+<div class="modal-actions">
+<button class="btn" onclick="closeIncident()">CANCEL</button>
+<button class="btn primary" onclick="submitIncident()">REGISTER</button>
+</div>
+</div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
