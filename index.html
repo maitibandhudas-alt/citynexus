@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CITYNEXUS | Smart City Intelligence</title>
 
 <link rel="stylesheet"
@@ -10,756 +10,463 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 :root{
---bg:#030817;
---panel:#0a1835;
---border:#1b3d70;
---blue:#168cff;
---cyan:#00dcff;
---purple:#a65cff;
---green:#00e5a0;
---red:#ff456b;
---yellow:#ffd04c;
---text:#eaf3ff;
---muted:#91a8ca;
+ --bg:#02091e;--panel:#091a3d;--panel2:#0c2048;
+ --cyan:#00dfff;--blue:#087cff;--purple:#a348ff;
+ --green:#00e5a0;--red:#ff416b;--yellow:#ffd34d;
+ --text:#eff6ff;--muted:#9bb1d3;
 }
-
 body{
-background:var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-min-height:100vh;
+ background:radial-gradient(ellipse at 55% 35%,#10245a 0%,#030b22 55%,#010617 100%);
+ color:var(--text);font-family:Arial,sans-serif;
+ min-height:100vh;
 }
-
 button,input{font:inherit}
 button{cursor:pointer}
-
-.app{
-display:flex;
-min-height:100vh;
-}
-
+.app{display:flex;min-height:100vh}
 .sidebar{
-width:205px;
-flex-shrink:0;
-background:#06132c;
-border-right:1px solid #173b70;
-padding:22px 13px;
-display:flex;
-flex-direction:column;
+ width:155px;flex-shrink:0;padding:17px 9px;
+ background:linear-gradient(180deg,#061633,#030b20);
+ border-right:1px solid #1260a5;
+ display:flex;flex-direction:column;
 }
-
-.logo{
-text-align:center;
-margin-bottom:30px;
-}
-
+.logo{text-align:center;margin-bottom:28px}
 .logo-icon{
-font-size:45px;
-color:var(--cyan);
+ font-size:48px;color:#00cfff;
+ filter:drop-shadow(0 0 13px #008cff);
 }
-
-.logo h2{
-letter-spacing:3px;
-font-size:20px;
-}
-
-.logo small{
-color:var(--muted);
-font-size:10px;
-}
-
+.logo h2{font-size:18px;letter-spacing:2px}
+.logo small{font-size:9px;color:#9bb1d3}
+.nav{display:grid;gap:5px}
 .nav button{
-width:100%;
-padding:13px;
-margin:4px 0;
-border:1px solid transparent;
-border-radius:11px;
-background:transparent;
-color:#c3d4f0;
-text-align:left;
+ padding:11px 8px;border:1px solid transparent;
+ border-radius:10px;background:transparent;
+ color:#c8d7f0;text-align:left;font-size:11px;
 }
-
 .nav button:hover,.nav button.active{
-background:linear-gradient(100deg,#087bff,#3925a6);
-border-color:#36baff;
-color:white;
+ background:linear-gradient(90deg,#087cff,#4520a3);
+ border-color:#27baff;color:white;
+ box-shadow:0 0 16px #008cff66;
 }
-
 .sidebar-bottom{
-margin-top:auto;
-text-align:center;
-padding:15px 5px;
-color:var(--muted);
-font-size:12px;
-line-height:1.7;
+ margin-top:auto;text-align:center;
+ color:#a1b5d4;font-size:11px;line-height:1.7;
 }
-
 .sidebar-art{
-font-size:65px;
-margin-bottom:10px;
+ font-size:60px;margin-bottom:10px;
+ filter:drop-shadow(0 0 15px #008cff);
 }
-
-.main{
-flex:1;
-min-width:0;
-padding:20px;
-}
-
+.main{flex:1;min-width:0;padding:16px}
 .topbar{
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:12px;
-flex-wrap:wrap;
-margin-bottom:22px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap;margin-bottom:16px;
 }
-
-.search-area{
-display:flex;
-gap:7px;
-flex:1;
-max-width:540px;
+.search{
+ display:flex;gap:7px;flex:1;max-width:490px;
 }
-
-.search-area input{
-width:100%;
-min-width:0;
-background:#091a3b;
-border:1px solid #28528d;
-border-radius:25px;
-padding:13px 18px;
-color:white;
-outline:none;
+.search input{
+ flex:1;min-width:0;padding:12px 17px;
+ border-radius:30px;border:1px solid #285b9b;
+ background:#071735;color:white;outline:none;
+ box-shadow:inset 0 0 14px #008cff22;
 }
-
-.search-area button{
-border:0;
-background:linear-gradient(90deg,#087cff,#8c43ff);
-color:white;
-padding:12px 20px;
-border-radius:22px;
+.search input:focus{border-color:var(--cyan)}
+.search button,.primary{
+ background:linear-gradient(100deg,#078bff,#a239ff);
+ color:white;border:0;border-radius:20px;
+ padding:11px 18px;font-weight:bold;
+ box-shadow:0 0 16px #087cff55;
 }
-
-.live{
-color:var(--green);
-font-size:12px;
-}
-
-#clock{
-color:var(--muted);
-font-size:12px;
-}
-
-.profile{
-font-size:13px;
-}
-
-.metrics{
-display:grid;
-grid-template-columns:repeat(5,minmax(0,1fr));
-gap:12px;
-margin-bottom:18px;
-}
-
+.top-status{font-size:11px;color:var(--green)}
+#clock{font-size:11px;color:#a9bedc}
+.profile{font-size:11px;white-space:nowrap}
 .card{
-background:linear-gradient(145deg,#10254a,#08142e);
-border:1px solid var(--border);
-border-radius:16px;
-padding:17px;
-box-shadow:0 5px 20px #0008;
-min-width:0;
+ background:linear-gradient(145deg,#10244bdf,#07142feF);
+ border:1px solid #174b80;border-radius:16px;
+ padding:13px;min-width:0;
+ box-shadow:0 5px 22px #0008,inset 0 0 17px #008cff0c;
 }
-
-.metric{
-position:relative;
-overflow:hidden;
+.metrics{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:11px;margin-bottom:14px;
 }
-
+.metric{position:relative;overflow:hidden;padding:14px}
 .metric:after{
-content:"";
-position:absolute;
-bottom:0;
-left:0;
-height:3px;
-width:85%;
-background:currentColor;
-box-shadow:0 0 12px currentColor;
+ content:"";position:absolute;bottom:0;left:0;
+ height:3px;width:85%;background:currentColor;
+ box-shadow:0 0 13px currentColor;
 }
-
-.metric-title{
-font-size:12px;
-color:var(--muted);
+.metric-icon{font-size:24px;margin-bottom:7px}
+.metric-title{font-size:11px;color:#b3c5e1}
+.metric-value{font-size:25px;font-weight:bold;margin:7px 0}
+.metric small{font-size:9px;color:#a6b8d4}
+.blue{color:#29c5ff}.yellow{color:#ffd34d}
+.green{color:#00e5a0}.purple{color:#b36bff}
+.red{color:#ff5079}
+.main-layout{
+ display:grid;grid-template-columns:minmax(0,2.4fr) minmax(190px,.75fr);
+ gap:12px;margin-bottom:14px;
 }
-
-.metric-icon{
-font-size:27px;
-margin-bottom:10px;
-}
-
-.metric-value{
-font-size:27px;
-font-weight:bold;
-margin:7px 0;
-}
-
-.blue{color:#39baff}
-.yellow{color:var(--yellow)}
-.green{color:var(--green)}
-.purple{color:#b57aff}
-.red{color:#ff5679}
-
-.layout{
-display:grid;
-grid-template-columns:minmax(0,2.3fr) minmax(230px,.8fr);
-gap:14px;
-margin-bottom:15px;
-}
-
-.map-card{
-padding:0;
-overflow:hidden;
-}
-
+.map-card{padding:0;overflow:hidden}
 .map-header{
-padding:16px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:10px;
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 15px;gap:8px;
 }
-
-.map-header h3{
-font-size:17px;
+.map-header h3{font-size:14px}
+.map-controls{display:flex;gap:5px}
+.map-controls button{
+ border:1px solid #28548b;background:#102950;
+ color:white;border-radius:7px;padding:7px 10px;font-size:10px;
 }
-
-.map-header button{
-background:#102b58;
-color:white;
-border:1px solid #2862a8;
-padding:8px 13px;
-border-radius:8px;
-}
-
+.map-controls button.active{background:#087cff}
+.map-wrapper{position:relative}
 #map{
-height:410px;
-width:100%;
-background:#091b39;
-z-index:1;
+ height:370px;width:100%;z-index:1;
+ background:#06152f;
 }
-
 .map-info{
-position:absolute;
-z-index:500;
-top:12px;
-left:55px;
-background:#06132eea;
-border:1px solid #159dff;
-border-radius:12px;
-padding:12px;
-font-size:12px;
-line-height:1.7;
-pointer-events:none;
-box-shadow:0 0 20px #008cff55;
+ position:absolute;z-index:500;top:12px;left:12px;
+ background:#07142eec;border:1px solid #13baff;
+ border-radius:10px;padding:10px 12px;
+ font-size:10px;line-height:1.7;
+ max-width:205px;pointer-events:none;
+ box-shadow:0 0 16px #008cff66;
 }
-
 .map-legend{
-padding:12px;
-display:flex;
-gap:16px;
-flex-wrap:wrap;
-font-size:11px;
-color:var(--muted);
+ display:flex;gap:13px;flex-wrap:wrap;
+ padding:11px 14px;color:#b7c9e4;font-size:10px;
 }
-
-.alert-card{
-border-color:#773052;
-background:linear-gradient(145deg,#27152f,#10142c);
+.leaflet-container{font-family:Arial,sans-serif}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{
+ background:#0a1b3b;color:white;
 }
-
-.alert-card h3{
-color:#ff6382;
-margin-bottom:15px;
+.leaflet-popup-content{font-size:12px}
+.alert{
+ background:linear-gradient(145deg,#36152e,#10132f);
+ border-color:#87344e;
 }
-
-.alert-card p{
-font-size:13px;
-color:#c4cfe0;
-margin:13px 0;
-line-height:1.5;
-}
-
-.alert-status{
-color:var(--green);
-font-size:19px;
-font-weight:bold;
-}
-
-.primary{
-background:linear-gradient(90deg,#087cff,#9b43ff);
-color:white;
-border:0;
-padding:12px;
-width:100%;
-border-radius:10px;
-margin-top:12px;
-}
-
+.alert h3{font-size:15px;color:#ff6686;margin-bottom:14px}
+.alert-state{font-size:19px;color:var(--green);font-weight:bold}
+.alert p{font-size:11px;line-height:1.6;margin:12px 0;color:#d5dced}
+.alert .primary{width:100%;border-radius:10px;margin-top:8px}
 .grid-four{
-display:grid;
-grid-template-columns:1.2fr 1.2fr 1fr 1fr;
-gap:13px;
-margin-bottom:15px;
+ display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;
+ gap:11px;margin-bottom:14px;
 }
-
-.card h3{
-font-size:15px;
-margin-bottom:14px;
-}
-
-.muted{
-font-size:11px;
-color:var(--muted);
-}
-
-#analytics{
-width:100%;
-height:150px;
-}
-
+.card h3{font-size:13px;margin-bottom:12px}
+.muted{font-size:10px;color:var(--muted)}
+#analytics{width:100%;height:145px}
 .sim-buttons{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:8px;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:7px;
 }
-
 .sim-buttons button{
-background:#102653;
-color:white;
-border:1px solid #31558e;
-border-radius:10px;
-padding:12px 5px;
-font-size:12px;
+ background:#102950;border:1px solid #31578f;
+ border-radius:9px;color:white;padding:12px 4px;font-size:11px;
 }
-
-.sim-buttons button:hover{
-border-color:var(--cyan);
-background:#174278;
+.sim-buttons button.selected{
+ border-color:var(--cyan);background:#154b83;
+ box-shadow:0 0 12px #00cfff55;
 }
-
-.progress{
-margin:15px 0;
-}
-
-.progress p{
-font-size:12px;
-margin-bottom:7px;
-}
-
-.bar{
-height:7px;
-background:#1b3053;
-border-radius:20px;
-overflow:hidden;
-}
-
-.bar span{
-display:block;
-height:100%;
-border-radius:20px;
-}
-
+.sim-buttons button:hover{border-color:var(--cyan)}
+.sim-run{width:100%;margin-top:12px;border-radius:10px}
+#simulationResult{font-size:10px;color:var(--cyan);line-height:1.6;margin-top:9px}
+.progress{margin:12px 0}
+.progress p{font-size:11px;margin-bottom:6px}
+.bar{height:7px;background:#203657;border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:20px}
+.tree{font-size:48px;margin:10px 0}
 .bottom-grid{
-display:grid;
-grid-template-columns:1.4fr 1fr .8fr;
-gap:13px;
+ display:grid;grid-template-columns:1.45fr 1fr .8fr;
+ gap:11px;
 }
-
-.city-data{
-display:flex;
-gap:9px;
-flex-wrap:wrap;
-margin-bottom:15px;
+.city-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}
+.city-tabs button{
+ background:#102950;border:1px solid #31558f;
+ color:white;border-radius:8px;padding:8px 10px;font-size:10px;
 }
-
-.city-data span{
-background:#102852;
-border:1px solid #28528c;
-padding:9px;
-border-radius:9px;
-font-size:12px;
+.city-tabs button.active{background:#087cff}
+.city-info{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+ margin:12px 0;
 }
-
+.city-info div{
+ background:#071a39;border:1px solid #204575;
+ padding:9px 4px;border-radius:9px;text-align:center;
+}
+.city-info strong{display:block;font-size:16px;margin-bottom:5px}
+.city-info small{font-size:9px;color:#a9bedb}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{text-align:left;padding:8px 5px;border-bottom:1px solid #20395f}
+th{color:#67baff}
+td{color:#e0eaff}
+.ai-row{display:flex;align-items:center;gap:9px}
+.robot{
+ font-size:55px;filter:drop-shadow(0 0 12px #008cff);
+}
 .ai-message{
-background:#102a54;
-border:1px solid #3473ba;
-border-radius:13px;
-padding:15px;
-font-size:13px;
-line-height:1.6;
-margin:12px 0;
+ background:#102c59;border:1px solid #3476c1;
+ border-radius:13px;padding:13px;font-size:11px;
+ line-height:1.6;margin:12px 0;min-height:70px;
 }
-
-.ai-input{
-display:flex;
-gap:7px;
-}
-
+.ai-input{display:flex;gap:5px}
 .ai-input input{
-flex:1;
-min-width:0;
-background:#07152e;
-border:1px solid #31578b;
-padding:11px;
-border-radius:9px;
-color:white;
+ flex:1;min-width:0;background:#07142e;
+ border:1px solid #31588c;color:white;
+ border-radius:9px;padding:10px;font-size:11px;
 }
-
 .ai-input button{
-background:#087cff;
-border:0;
-color:white;
-padding:10px;
-border-radius:9px;
+ background:#087cff;border:0;border-radius:9px;
+ padding:9px 13px;color:white;
 }
-
 .quick button{
-width:100%;
-margin:5px 0;
-background:#102652;
-border:1px solid #31558e;
-color:white;
-padding:12px;
-border-radius:10px;
-text-align:left;
+ display:block;width:100%;padding:11px;
+ margin:7px 0;background:#102950;
+ border:1px solid #31558f;border-radius:10px;
+ color:white;text-align:left;font-size:11px;
 }
-
-.quick button:hover{
-background:#17447d;
+.quick button:hover{background:#17447d}
+.footer{text-align:center;color:#8299c0;font-size:11px;padding:19px}
+#message{font-size:10px;color:var(--cyan);margin-top:8px}
+@media(max-width:1050px){
+ .metrics{grid-template-columns:repeat(3,1fr)}
+ .grid-four{grid-template-columns:repeat(2,1fr)}
+ .bottom-grid{grid-template-columns:1fr 1fr}
 }
-
-.footer{
-text-align:center;
-color:#7188b2;
-padding:22px;
-font-size:12px;
-}
-
-#message{
-margin-top:10px;
-color:var(--cyan);
-font-size:12px;
-}
-
-.leaflet-container{
-font-family:Arial,sans-serif;
-}
-
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip{
-background:#0a1c3b;
-color:white;
-}
-
-@media(max-width:1100px){
-.metrics{grid-template-columns:repeat(3,1fr)}
-.grid-four{grid-template-columns:repeat(2,1fr)}
-.bottom-grid{grid-template-columns:1fr 1fr}
-}
-
-@media(max-width:700px){
-.app{display:block}
-.sidebar{width:100%;padding:10px}
-.logo{margin-bottom:10px}
-.nav{display:flex;overflow-x:auto;gap:5px}
-.nav button{min-width:max-content;width:auto}
-.sidebar-bottom{display:none}
-.main{padding:12px}
-.metrics{grid-template-columns:repeat(2,1fr)}
-.layout,.grid-four,.bottom-grid{grid-template-columns:1fr}
-#map{height:340px}
+@media(max-width:650px){
+ .app{display:block}
+ .sidebar{width:100%;padding:8px}
+ .logo{margin-bottom:8px}
+ .nav{display:flex;overflow-x:auto;gap:4px}
+ .nav button{min-width:max-content;padding:9px}
+ .sidebar-bottom{display:none}
+ .main{padding:10px}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .main-layout,.grid-four,.bottom-grid{grid-template-columns:1fr}
+ #map{height:330px}
+ .profile{display:none}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <aside class="sidebar">
-<div class="logo">
-<div class="logo-icon">🏙️</div>
-<h2>CITYNEXUS</h2>
-<small>SMART CITY INTELLIGENCE</small>
-</div>
+ <div class="logo">
+  <div class="logo-icon">🏙</div>
+  <h2>CITYNEXUS</h2>
+  <small>Smart City. Smarter Tomorrow.</small>
+ </div>
 
-<nav class="nav">
-<button class="active">⌂ Dashboard</button>
-<button onclick="goToMap()">📍 City Map</button>
-<button onclick="goToSimulation()">⚡ Simulation</button>
-<button onclick="goToAnalytics()">▥ Analytics</button>
-<button onclick="goToAI()">🤖 AI Assistant</button>
-<button onclick="downloadReport()">▣ Reports</button>
-<button onclick="goToMap()">▤ Zones</button>
-<button onclick="showComplaint()">⚠ Complaints</button>
-<button onclick="showSettings()">⚙ Settings</button>
-</nav>
+ <nav class="nav">
+  <button class="active" onclick="go('top')">⌂ Dashboard</button>
+  <button onclick="go('mapCard')">▣ Simulation</button>
+  <button onclick="go('analyticsCard')">▥ Analytics</button>
+  <button onclick="go('assistantCard')">⚙ AI Assistant</button>
+  <button onclick="downloadReport()">▣ Reports</button>
+  <button onclick="go('mapCard')">▤ Zones</button>
+  <button onclick="complaint()">⚠ Complaints</button>
+  <button onclick="settings()">⚙ Settings</button>
+ </nav>
 
-<div class="sidebar-bottom">
-<div class="sidebar-art">🌆</div>
-Building a Smarter, Safer and Greener Tomorrow.
-</div>
+ <div class="sidebar-bottom">
+  <div class="sidebar-art">🌆</div>
+  Building a Smarter,<br>Safer & Greener Tomorrow
+ </div>
 </aside>
 
-<main class="main">
+<main class="main" id="top">
 
-<header class="topbar">
+ <header class="topbar">
+  <div class="search">
+   <input id="citySearch"
+    placeholder="⌕ Search any city in the world..."
+    onkeydown="if(event.key==='Enter')searchCity()">
+   <button onclick="searchCity()">Search</button>
+  </div>
+  <div class="top-status">● Live</div>
+  <div id="clock"></div>
+  <div class="profile">👤 Sayandeep Maiti</div>
+ </header>
 
-<div class="search-area">
-<input id="citySearch"
-placeholder="Search any city... e.g. Mumbai, Delhi, Haldia"
-onkeydown="if(event.key==='Enter')searchCity()">
-<button onclick="searchCity()">Search</button>
-</div>
+ <section class="metrics">
+  <div class="card metric blue">
+   <div class="metric-icon">💧</div>
+   <div class="metric-title">Water Network Health</div>
+   <div class="metric-value">98%</div>
+   <small>Demo infrastructure reading</small>
+  </div>
+  <div class="card metric yellow">
+   <div class="metric-icon">⚡</div>
+   <div class="metric-title">Power Supply</div>
+   <div class="metric-value">97%</div>
+   <small>Demo infrastructure reading</small>
+  </div>
+  <div class="card metric green">
+   <div class="metric-icon">🚘</div>
+   <div class="metric-title">Traffic Flow</div>
+   <div class="metric-value">94%</div>
+   <small>Demo infrastructure reading</small>
+  </div>
+  <div class="card metric purple">
+   <div class="metric-icon">🌬</div>
+   <div class="metric-title">Air Quality</div>
+   <div class="metric-value" id="airValue">--</div>
+   <small id="airSub">Waiting for data</small>
+  </div>
+  <div class="card metric red">
+   <div class="metric-icon">🛡</div>
+   <div class="metric-title">Emergency Ready</div>
+   <div class="metric-value">96%</div>
+   <small>Demo infrastructure reading</small>
+  </div>
+ </section>
 
-<div class="live">● LIVE WEATHER</div>
-<div id="clock"></div>
-<div class="profile">👤 Sayandeep Maiti</div>
+ <section class="main-layout">
 
-</header>
+  <div class="card map-card" id="mapCard">
+   <div class="map-header">
+    <h3>📍 Live City Overview</h3>
+    <div class="map-controls">
+     <button class="active" onclick="setMapMode('street',this)">2D</button>
+     <button onclick="setMapMode('satellite',this)">Satellite</button>
+    </div>
+   </div>
+   <div class="map-wrapper">
+    <div class="map-info" id="mapInfo">
+     <strong>Kolkata, India</strong><br>
+     Loading city information...
+    </div>
+    <div id="map"></div>
+   </div>
+   <div class="map-legend">
+    <span>💧 Water</span><span>⚡ Power</span>
+    <span>🚘 Traffic</span><span>🟢 Normal</span>
+    <span>🔴 Alert</span>
+   </div>
+  </div>
 
-<section class="metrics">
+  <div class="card alert">
+   <h3>⚠ AI ALERT</h3>
+   <div class="alert-state" id="alertStatus">Systems Online</div>
+   <p id="alertText">Loading current city conditions...</p>
+   <hr style="border-color:#70405b">
+   <p>Selected City: <strong id="alertCity">Kolkata</strong></p>
+   <p>Weather: <span id="alertWeather">Loading...</span></p>
+   <button class="primary" onclick="checkConditions()">View Details →</button>
+   <div id="message"></div>
+  </div>
 
-<div class="card metric blue">
-<div class="metric-icon">💧</div>
-<div class="metric-title">Water Network</div>
-<div class="metric-value">98%</div>
-<small>Demo indicator</small>
-</div>
+ </section>
 
-<div class="card metric yellow">
-<div class="metric-icon">⚡</div>
-<div class="metric-title">Power Supply</div>
-<div class="metric-value">97%</div>
-<small>Demo indicator</small>
-</div>
+ <section class="grid-four">
 
-<div class="card metric green">
-<div class="metric-icon">🚘</div>
-<div class="metric-title">Traffic Flow</div>
-<div class="metric-value">94%</div>
-<small>Demo indicator</small>
-</div>
+  <div class="card" id="analyticsCard">
+   <h3>▥ City Analytics</h3>
+   <p class="muted">Weather and environmental indicators</p>
+   <canvas id="analytics"></canvas>
+   <p class="muted" id="chartCaption">Illustrative infrastructure trends</p>
+  </div>
 
-<div class="card metric purple">
-<div class="metric-icon">🌬️</div>
-<div class="metric-title">Air Quality</div>
-<div class="metric-value" id="air">Loading</div>
-<small id="aqi">Weather information</small>
-</div>
+  <div class="card">
+   <h3>⚡ Run Simulation</h3>
+   <div class="sim-buttons">
+    <button onclick="selectSimulation('Heavy Rain',this)">💧 Heavy Rain</button>
+    <button onclick="selectSimulation('Heatwave',this)">🌡 Heatwave</button>
+    <button onclick="selectSimulation('Earthquake',this)">🌊 Earthquake</button>
+    <button onclick="selectSimulation('Cyclone',this)">🛡 Cyclone</button>
+   </div>
+   <button class="primary sim-run" onclick="startSimulation()">▶ Start Simulation</button>
+   <div id="simulationResult">Choose a scenario to begin.</div>
+  </div>
 
-<div class="card metric red">
-<div class="metric-icon">🛡️</div>
-<div class="metric-title">Emergency Ready</div>
-<div class="metric-value">96%</div>
-<small>Demo indicator</small>
-</div>
+  <div class="card">
+   <h3>📡 Infrastructure Status</h3>
+   <div class="progress"><p>Water Supply · Demo</p><div class="bar"><span style="width:98%;background:#00cfff"></span></div></div>
+   <div class="progress"><p>Power Grid · Demo</p><div class="bar"><span style="width:97%;background:#ffd04c"></span></div></div>
+   <div class="progress"><p>Road Network · Demo</p><div class="bar"><span style="width:94%;background:#00e5a0"></span></div></div>
+   <div class="progress"><p>Healthcare · Demo</p><div class="bar"><span style="width:96%;background:#b65cff"></span></div></div>
+   <div class="progress"><p>Public Transport · Demo</p><div class="bar"><span style="width:93%;background:#00cfff"></span></div></div>
+   <p class="muted">Requires municipal sensor connections.</p>
+  </div>
 
-</section>
+  <div class="card">
+   <h3>🌳 Green Impact</h3>
+   <div class="tree">🌳</div>
+   <p class="muted">Environmental dashboard</p>
+   <h2 class="green">Green City</h2>
+   <p class="muted" style="margin:10px 0">CO₂ and tree data require verified sources.</p>
+   <div class="bar"><span style="width:75%;background:#00e5a0"></span></div>
+  </div>
 
-<section class="layout">
+ </section>
 
-<div class="card map-card">
+ <section class="bottom-grid">
 
-<div class="map-header">
-<h3>📍 LIVE GEOGRAPHIC CITY MAP</h3>
-<span id="mapCity">Kolkata</span>
-</div>
+  <div class="card">
+   <h3>🌐 Live City Data (Real-time)</h3>
+   <div class="city-tabs">
+    <button onclick="quickCity('Kolkata')">Kolkata</button>
+    <button onclick="quickCity('Haldia')">Haldia</button>
+    <button onclick="quickCity('Tamluk')">Tamluk</button>
+    <button onclick="focusSearch()">Other Cities</button>
+   </div>
+   <h3 id="cityName">Kolkata, India</h3>
+   <div class="city-info">
+    <div><strong id="temp">--</strong><small>Temperature</small></div>
+    <div><strong id="humidity">--</strong><small>Humidity</small></div>
+    <div><strong id="wind">--</strong><small>Wind Speed</small></div>
+   </div>
+   <table>
+    <thead><tr><th>Time</th><th>Temp</th><th>Rain Chance</th></tr></thead>
+    <tbody id="weatherData">
+     <tr><td colspan="3">Loading weather...</td></tr>
+    </tbody>
+   </table>
+   <p class="muted" style="margin-top:10px">Source: Open-Meteo API</p>
+  </div>
 
-<div style="position:relative">
+  <div class="card" id="assistantCard">
+   <h3>🤖 AI Assistant</h3>
+   <div class="ai-row">
+    <div class="robot">🤖</div>
+    <div class="muted">CITYNEXUS City Assistant</div>
+   </div>
+   <div class="ai-message" id="aiResponse">
+    Hello! How can I help you today?
+   </div>
+   <div class="ai-input">
+    <input id="aiInput" placeholder="Ask about your city..."
+     onkeydown="if(event.key==='Enter')askAI()">
+    <button onclick="askAI()">➤</button>
+   </div>
+   <div class="sim-buttons" style="margin-top:10px">
+    <button onclick="quickAsk('weather')">Weather</button>
+    <button onclick="quickAsk('traffic')">Traffic</button>
+    <button onclick="quickAsk('water')">Water</button>
+    <button onclick="quickAsk('air quality')">Air Quality</button>
+   </div>
+  </div>
 
-<div class="map-info" id="mapInfo">
-<strong id="mapInfoCity">Kolkata, India</strong><br>
-Weather loading...
-</div>
+  <div class="card quick">
+   <h3>⚡ Quick Actions</h3>
+   <button onclick="downloadReport()">⬇ Download City Report</button>
+   <button onclick="complaint()">🔴 Report a Problem</button>
+   <button onclick="go('mapCard')">📍 View Map</button>
+   <button onclick="checkConditions()">🌤 Check Weather</button>
+   <button onclick="contactAuthorities()">☎ Contact Authorities</button>
+  </div>
 
-<div id="map"></div>
+ </section>
 
-</div>
-
-<div class="map-legend">
-<span>🔵 City Location</span>
-<span>🗺️ OpenStreetMap</span>
-<span>🌍 Geographic View</span>
-</div>
-
-</div>
-
-<div class="card alert-card">
-<h3>⚠ AI CITY ALERT</h3>
-
-<div class="alert-status" id="alertStatus">
-Systems Online
-</div>
-
-<p id="alertText">
-City weather information is being updated.
-</p>
-
-<hr>
-
-<p>City: <span id="alertCity">Kolkata</span></p>
-<p>Weather: <span id="alertWeather">Loading</span></p>
-
-<button class="primary" onclick="runWeatherCheck()">
-Check City Conditions →
-</button>
-
-<div id="message"></div>
-</div>
-
-</section>
-
-<section class="grid-four">
-
-<div class="card">
-<h3>📊 City Analytics</h3>
-<p class="muted">Illustrative infrastructure performance</p>
-<canvas id="analytics"></canvas>
-</div>
-
-<div class="card" id="simulation">
-<h3>⚡ Run Simulation</h3>
-<div class="sim-buttons">
-<button onclick="simulate('Heavy Rain')">🌧 Heavy Rain</button>
-<button onclick="simulate('Heatwave')">🌡 Heatwave</button>
-<button onclick="simulate('Earthquake')">🌍 Earthquake</button>
-<button onclick="simulate('Cyclone')">🌀 Cyclone</button>
-</div>
-<button class="primary" onclick="startSimulation()">
-▶ Start Simulation
-</button>
-<p id="simulationResult"></p>
-</div>
-
-<div class="card">
-<h3>📡 Infrastructure Status</h3>
-
-<div class="progress">
-<p>Water Supply 98%</p>
-<div class="bar"><span style="width:98%;background:#00cfff"></span></div>
-</div>
-
-<div class="progress">
-<p>Power Grid 97%</p>
-<div class="bar"><span style="width:97%;background:#ffd04c"></span></div>
-</div>
-
-<div class="progress">
-<p>Road Network 94%</p>
-<div class="bar"><span style="width:94%;background:#00e5a0"></span></div>
-</div>
-
-<div class="progress">
-<p>Healthcare 96%</p>
-<div class="bar"><span style="width:96%;background:#ae66ff"></span></div>
-</div>
-
-<p class="muted">Illustrative values, not live sensor readings.</p>
-</div>
-
-<div class="card">
-<h3>🌳 Green Impact</h3>
-<div style="font-size:48px">🌳</div>
-<p>CO₂ Reduced</p>
-<h2 class="green">12.5 Tons</h2>
-<p style="margin-top:12px">Trees Planted: 4,121</p>
-<div class="bar" style="margin-top:15px">
-<span style="width:75%;background:#00e5a0"></span>
-</div>
-<p class="muted">Illustrative project statistics</p>
-</div>
-
-</section>
-
-<section class="bottom-grid">
-
-<div class="card">
-<h3>🌐 LIVE CITY WEATHER</h3>
-
-<div class="city-data">
-<span>🌡 <b id="temperature">--</b></span>
-<span>💧 <b id="humidity">--</b></span>
-<span>💨 <b id="wind">--</b></span>
-</div>
-
-<h3 id="weatherDescription">Loading Weather...</h3>
-<p class="muted" id="weatherLocation"></p>
-
-<hr style="border-color:#25436c;margin:15px 0">
-
-<h3>Hourly Forecast</h3>
-
-<table>
-<thead>
-<tr><th>Time</th><th>Temperature</th><th>Rain</th></tr>
-</thead>
-<tbody id="weatherData">
-<tr><td colspan="3">Loading...</td></tr>
-</tbody>
-</table>
-
-<p class="muted" style="margin-top:12px">
-Source: Open-Meteo Weather API
-</p>
-</div>
-
-<div class="card" id="assistant">
-<h3>🤖 CITYNEXUS AI ASSISTANT</h3>
-
-<div style="font-size:45px">🤖</div>
-
-<div class="ai-message" id="aiResponse">
-Hello! Welcome to CITYNEXUS. Ask me about your city.
-</div>
-
-<div class="ai-input">
-<input id="aiInput" placeholder="Ask something...">
-<button onclick="askAI()">➤</button>
-</div>
-
-<div class="sim-buttons" style="margin-top:12px">
-<button onclick="quickAsk('Weather')">Weather</button>
-<button onclick="quickAsk('Temperature')">Temperature</button>
-<button onclick="quickAsk('Traffic')">Traffic</button>
-<button onclick="quickAsk('Water')">Water</button>
-</div>
-
-</div>
-
-<div class="card quick">
-<h3>⚡ QUICK ACTIONS</h3>
-<button onclick="downloadReport()">⬇ Download City Report</button>
-<button onclick="showComplaint()">⚠ Report a Problem</button>
-<button onclick="goToMap()">📍 View City Map</button>
-<button onclick="runWeatherCheck()">🌤 Refresh Weather</button>
-<button onclick="contactAuthorities()">☎ Contact Authorities</button>
-</div>
-
-</section>
-
-<footer class="footer">
-CITYNEXUS v3.0 | Smart City Intelligence Platform
-<br><br>
-Designed for a Smarter, Safer and Better Tomorrow.
-</footer>
+ <footer class="footer">
+  CITYNEXUS v3.0 | Smarter City, Better Life
+ </footer>
 
 </main>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="script.js"></script>
-
 </body>
 </html>
